@@ -1,0 +1,325 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الماسة | نظام إدارة الجرد والأصول</title>
+‎    <!-- خط القاهرة وتاجوال للهوية العربية الحديثة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --brand-dark: #021c19;
+            --brand-primary: #06423c;
+            --brand-accent: #137a6f;
+            --brand-light: #e6f2f0;
+            --text-white: #ffffff;
+            --text-muted: #9cb8b5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--brand-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+‎        /* خلفية هندسية راقية مع إضاءة شعاعية ناعمة */
+        .bg-layer {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 50% 40%, rgba(19, 122, 111, 0.25) 0%, rgba(6, 66, 60, 0.1) 45%, rgba(2, 28, 25, 1) 100%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 48px 48px, 48px 48px;
+            z-index: 0;
+        }
+
+‎        /* تأثير زجاجي خفيف للبطاقة المركزية */
+        .splash-container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 520px;
+            padding: 3rem 2rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+‎        /* حاوية الشعار */
+        .logo-wrapper {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+            filter: blur(12px);
+            animation: pulseGlow 3s ease-in-out infinite;
+        }
+
+        .diamond-svg {
+            width: 100%;
+            height: 100%;
+            stroke: #e6f2f0;
+            filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.4));
+            animation: gentleRotate 28s linear infinite;
+        }
+
+‎        /* النصوص والعنوان */
+        .brand-ar {
+            font-size: 2.75rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-white);
+            line-height: 1.2;
+            margin-bottom: 0.15rem;
+        }
+
+        .brand-en {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 500;
+            letter-spacing: 0.45em;
+            color: var(--brand-light);
+            margin-right: -0.45em; /* لضبط التوسيط مع letter-spacing */
+            opacity: 0.9;
+            margin-bottom: 1.75rem;
+        }
+
+        .system-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.35rem;
+        }
+
+        .system-subtitle {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 2.75rem;
+        }
+
+‎        /* شريط التحميل */
+        .loader-box {
+            width: 100%;
+            max-width: 340px;
+            margin-bottom: 1rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 99px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #137a6f, #a7f3d0, #ffffff);
+            border-radius: 99px;
+            box-shadow: 0 0 12px rgba(167, 243, 208, 0.5);
+            transition: width 0.25s ease-out;
+        }
+
+        .status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.75rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .status-percent {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            color: var(--text-white);
+            direction: ltr;
+        }
+
+‎        /* التذييل */
+        .footer-info {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(156, 184, 181, 0.7);
+            z-index: 10;
+            letter-spacing: 0.3px;
+        }
+
+‎        /* الحركات Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes gentleRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+
+‎        /* توافق الشاشات الصغيرة */
+        @media (max-width: 480px) {
+            .logo-wrapper { width: 120px; height: 120px; }
+            .brand-ar { font-size: 2.2rem; }
+            .brand-en { font-size: 1rem; letter-spacing: 0.35em; margin-right: -0.35em; }
+            .system-title { font-size: 1.15rem; }
+            .system-subtitle { font-size: 0.62rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer"></div>
+
+    <main class="splash-container">
+‎        <!-- شعار الماسة الهندسي Vector SVG -->
+        <div class="logo-wrapper">
+            <div class="logo-glow"></div>
+            <svg class="diamond-svg" id="almassaLogo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <h1 class="brand-ar">الماسة</h1>
+        <div class="brand-en">ALMASSA</div>
+
+        <h2 class="system-title">نظام إدارة الجرد والأصول</h2>
+        <p class="system-subtitle">Inventory &amp; Asset Management System</p>
+
+‎        <!-- شريط التحميل -->
+        <div class="loader-box">
+            <div class="progress-track">
+                <div class="progress-fill" id="progressBar"></div>
+            </div>
+            <div class="status-row">
+                <span id="statusText">جاري تهيئة النظام...</span>
+                <span class="status-percent" id="progressPercent">0%</span>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer-info">
+‎        إصدار 1.0 &nbsp;&bull;&nbsp; شركة الماسة &copy; 2026
+    </footer>
+
+    <script>
+‎        // رسم شعار الماسة الهندسي بدقة متناهية عبر SVG (مطابق للشعار المرفق)
+        (function renderAlmassaLogo() {
+            const svg = document.getElementById('almassaLogo');
+            const cx = 100, cy = 100;
+            const sides = 16;
+            const outerR = 88;
+            const midR = 72;
+            const innerR = 46;
+
+            function pt(r, i, offset = 0) {
+                const angle = (Math.PI * 2 * (i + offset)) / sides;
+                return {
+                    x: cx + r * Math.cos(angle),
+                    y: cy + r * Math.sin(angle)
+                };
+            }
+
+            let paths = '';
+
+            for (let i = 0; i < sides; i++) {
+                const o1 = pt(outerR, i);
+                const o2 = pt(outerR, i + 1);
+                const m1 = pt(midR, i, 0.5);
+                const in1 = pt(innerR, i);
+                const in2 = pt(innerR, i + 1);
+
+‎                // الخطوط الخارجية والداخلية للماسة
+                paths += `<line x1="${o1.x}" y1="${o1.y}" x2="${o2.x}" y2="${o2.y}" stroke-width="2.2" stroke-linecap="round"/>`;
+                paths += `<line x1="${o1.x}" y1="${o1.y}" x2="${m1.x}" y2="${m1.y}" stroke-width="1.6"/>`;
+                paths += `<line x1="${o2.x}" y1="${o2.y}" x2="${m1.x}" y2="${m1.y}" stroke-width="1.6"/>`;
+                paths += `<line x1="${m1.x}" y1="${m1.y}" x2="${in1.x}" y2="${in1.y}" stroke-width="1.4"/>`;
+                paths += `<line x1="${m1.x}" y1="${m1.y}" x2="${in2.x}" y2="${in2.y}" stroke-width="1.4"/>`;
+                paths += `<line x1="${in1.x}" y1="${in1.y}" x2="${cx}" y2="${cy}" stroke-width="1.2" opacity="0.75"/>`;
+            }
+
+‎            // مركز متوهج خفيف
+            paths += `<circle cx="${cx}" cy="${cy}" r="3" fill="#ffffff" stroke="none"/>`;
+            svg.innerHTML = paths;
+        })();
+
+‎        // محاكاة تقدم تحميل النظام
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const statusText = document.getElementById('statusText');
+
+        const stages = [
+            { at: 15, text: 'جاري تهيئة بيئة العمل...' },
+            { at: 40, text: 'التحقق من قاعدة البيانات والأصول...' },
+            { at: 70, text: 'تحميل وحدات الجرد والتقارير...' },
+            { at: 92, text: 'تأمين الجلسة والاتصال...' },
+            { at: 100, text: 'اكتمل التحميل — مرحباً بك' }
+        ];
+
+        let progress = 0;
+        const timer = setInterval(() => {
+            progress += Math.floor(Math.random() * 6) + 2;
+            if (progress > 100) progress = 100;
+
+            progressBar.style.width = progress + '%';
+            progressPercent.textContent = progress + '%';
+
+            for (let i = stages.length - 1; i >= 0; i--) {
+                if (progress >= stages[i].at) {
+                    statusText.textContent = stages[i].text;
+                    break;
+                }
+            }
+
+            if (progress === 100) {
+                clearInterval(timer);
+‎                // يمكنك هنا التوجيه إلى صفحة تسجيل الدخول أو لوحة التحكم:
+                // setTimeout(() => { window.location.href = '/login'; }, 800);
+            }
+        }, 120);
+    </script>
+</body>
+</html>
