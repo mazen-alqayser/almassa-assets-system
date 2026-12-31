@@ -4,236 +4,1914 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الماسة | لوحة التحكم — نظام إدارة الجرد والأصول</title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+
     <style>
+        /* =====================================================================
+           متغيرات الهوية البصرية لشركة الماسة (زمردي / عاجي / حالات الجرد)
+           ===================================================================== */
         :root {
-            --emerald-950: #021a17; --emerald-900: #053833; --emerald-800: #084d46;
-            --emerald-700: #0e665c; --emerald-600: #157d72; --emerald-100: #e5f1ef; --emerald-50: #f3f8f7;
-            --ivory-base: #f7f9f8; --ivory-card: #ffffff;
-            --ink-primary: #071e1b; --ink-secondary: #3f5855; --ink-muted: #657c79;
-            --hairline: rgba(5, 56, 51, 0.10); --hairline-strong: rgba(5, 56, 51, 0.20);
-            --shadow-card: 0 1px 2px rgba(2,26,23,0.04), 0 8px 24px -12px rgba(2,26,23,0.07);
-            --shadow-lift: 0 6px 16px rgba(2,26,23,0.06), 0 20px 38px -16px rgba(5,56,51,0.18);
-            --r-lg: 18px; --r-xl: 24px;
+            --emerald-950: #021a17;
+            --emerald-900: #053833;
+            --emerald-800: #084d46;
+            --emerald-700: #0e665c;
+            --emerald-600: #157d72;
+            --emerald-100: #e5f1ef;
+            --emerald-50: #f3f8f7;
+
+            --ivory-base: #f7f9f8;
+            --ivory-card: #ffffff;
+            --ivory-tint: #fbfdfc;
+
+            --ink-primary: #071e1b;
+            --ink-secondary: #3f5855;
+            --ink-muted: #657c79;
+
+            --hairline: rgba(5, 56, 51, 0.10);
+            --hairline-strong: rgba(5, 56, 51, 0.20);
+            --focus-ring: rgba(21, 125, 114, 0.22);
+
+            --st-active-bg: #e7f6f0;
+            --st-active-fg: #065f46;
+            --st-active-dot: #0d9488;
+
+            --st-audit-bg: #eaf1fc;
+            --st-audit-fg: #1d4ed8;
+            --st-audit-dot: #2563eb;
+
+            --st-transfer-bg: #fdf6e4;
+            --st-transfer-fg: #92400e;
+            --st-transfer-dot: #d97706;
+
+            --st-damage-bg: #fdecec;
+            --st-damage-fg: #991b1b;
+            --st-damage-dot: #dc2626;
+
+            --shadow-card: 0 1px 2px rgba(2, 26, 23, 0.04), 0 8px 24px -12px rgba(2, 26, 23, 0.07);
+            --shadow-lift: 0 6px 18px rgba(2, 26, 23, 0.06), 0 22px 42px -16px rgba(5, 56, 51, 0.18);
+            --shadow-modal: 0 28px 70px -18px rgba(2, 26, 23, 0.34);
+
+            --r-sm: 10px;
+            --r-md: 14px;
+            --r-lg: 18px;
+            --r-xl: 24px;
         }
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Cairo', sans-serif; color: var(--ink-primary); background: var(--ivory-base); min-height: 100vh; display: flex; flex-direction: column; }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            color: var(--ink-primary);
+            background-color: var(--ivory-base);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            line-height: 1.55;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* خلفية معمارية خفيفة لا تعيق التفاعل */
+        .architectural-backdrop {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 68% 45% at 88% -6%, rgba(14, 102, 92, 0.085), transparent 65%),
+                radial-gradient(ellipse 55% 42% at 10% 105%, rgba(5, 56, 51, 0.065), transparent 60%),
+                linear-gradient(180deg, #fcfefd 0%, var(--ivory-base) 52%, #eff4f2 100%);
+        }
+
+        .architectural-backdrop::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.35;
+            background-image:
+                linear-gradient(to right, rgba(5, 56, 51, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(5, 56, 51, 0.03) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(circle at 50% 25%, #000 18%, transparent 82%);
+            -webkit-mask-image: radial-gradient(circle at 50% 25%, #000 18%, transparent 82%);
+        }
+
+        /* =====================================================================
+           الشريط العلوي (Header)
+           ===================================================================== */
         .site-header {
-            position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.9); backdrop-filter: blur(16px);
+            position: sticky;
+            top: 0;
+            z-index: 45;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px) saturate(135%);
+            -webkit-backdrop-filter: blur(20px) saturate(135%);
             border-bottom: 1px solid var(--hairline);
+            transition: box-shadow 0.25s ease;
         }
-        .header-container { max-width: 1380px; margin: 0 auto; padding: 0.85rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-        .brand-lockup { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: inherit; }
-        .brand-mark { width: 46px; height: 46px; border-radius: 13px; background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950)); display: grid; place-items: center; padding: 7px; }
+
+        .site-header.is-scrolled { box-shadow: 0 6px 24px -12px rgba(2, 26, 23, 0.14); }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.72rem 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.9rem;
+            flex-wrap: wrap;
+        }
+
+        .brand-lockup { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: inherit; flex-shrink: 0; }
+
+        .brand-mark {
+            width: 46px;
+            height: 46px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950));
+            display: grid;
+            place-items: center;
+            padding: 7px;
+            box-shadow: 0 8px 20px -8px rgba(5, 56, 51, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        }
+
         .brand-mark svg { width: 100%; height: 100%; stroke: #e9f5f3; }
-        .brand-ar { font-size: 1.18rem; font-weight: 800; color: var(--emerald-950); }
-        .brand-en { font-family: 'Montserrat', sans-serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; color: var(--emerald-600); }
-        .header-controls { display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; }
-        .nav-pill {
-            height: 38px; padding: 0 0.95rem; border-radius: 10px; border: 1px solid var(--hairline-strong);
-            background: #fff; color: var(--emerald-900); font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 700;
-            text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; cursor: pointer;
+
+        .brand-titles { display: flex; flex-direction: column; line-height: 1.15; }
+        .brand-top-line { display: flex; align-items: baseline; gap: 0.45rem; }
+        .brand-ar { font-size: 1.16rem; font-weight: 800; color: var(--emerald-950); }
+        .brand-sep { color: var(--hairline-strong); font-weight: 300; }
+        .brand-en { font-family: 'Montserrat', sans-serif; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2em; color: var(--emerald-600); }
+        .brand-caption { font-size: 0.71rem; font-weight: 600; color: var(--ink-muted); margin-top: 0.1rem; }
+
+        /* محدد الفندق */
+        .hotel-picker {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            height: 40px;
+            padding: 0 0.75rem;
+            border-radius: 12px;
+            border: 1px solid var(--hairline-strong);
+            background: #ffffff;
+            color: var(--emerald-950);
+            font-size: 0.8rem;
+            font-weight: 700;
+            flex-shrink: 0;
         }
-        .nav-pill.danger { color: #991b1b; border-color: rgba(153,27,27,0.22); }
-        .nav-pill:hover { background: var(--emerald-50); }
-        .page-main { max-width: 1380px; width: 100%; margin: 0 auto; padding: 1.75rem 1.5rem 2.75rem; flex: 1; display: flex; flex-direction: column; gap: 1.9rem; }
+
+        .hotel-picker select {
+            border: none;
+            background: transparent;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--emerald-900);
+            cursor: pointer;
+            outline: none;
+            padding-left: 0.25rem;
+        }
+
+        /* البحث الفوري المتسلسل */
+        .search-box { position: relative; flex: 1; min-width: 240px; max-width: 410px; }
+
+        .search-box .search-icon {
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--ink-muted);
+            pointer-events: none;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 40px;
+            padding: 0 2.6rem 0 4.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--hairline);
+            background: var(--emerald-50);
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--ink-primary);
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            background: #ffffff;
+            border-color: var(--emerald-600);
+            box-shadow: 0 0 0 4px var(--focus-ring);
+        }
+
+        .search-clear {
+            position: absolute;
+            left: 2.3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: var(--ink-muted);
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            padding: 0 4px;
+        }
+        .search-clear.is-visible { display: block; }
+
+        .search-kbd {
+            position: absolute;
+            left: 0.6rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: var(--ink-muted);
+            background: #ffffff;
+            border: 1px solid var(--hairline);
+            border-radius: 6px;
+            padding: 0.1rem 0.45rem;
+            pointer-events: none;
+        }
+
+        .search-suggestions {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            background: #ffffff;
+            border: 1px solid var(--hairline-strong);
+            border-radius: 14px;
+            box-shadow: var(--shadow-modal);
+            max-height: 320px;
+            overflow-y: auto;
+            z-index: 80;
+            display: none;
+        }
+        .search-suggestions.is-open { display: block; }
+
+        .suggestion-item {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 0.7rem 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(5, 56, 51, 0.06);
+        }
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover, .suggestion-item.is-selected { background: var(--emerald-50); }
+        .suggestion-main strong { display: block; font-size: 0.84rem; color: var(--emerald-950); }
+        .suggestion-main span { font-size: 0.72rem; color: var(--ink-muted); }
+        .suggestion-match { background: rgba(21, 125, 114, 0.18); color: var(--emerald-900); border-radius: 4px; padding: 0 2px; font-weight: 800; }
+
+        /* أدوات الهيدر */
+        .header-controls { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+
+        .datetime-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            height: 38px;
+            padding: 0 0.8rem;
+            border-radius: 10px;
+            border: 1px solid var(--hairline);
+            background: var(--ivory-tint);
+            color: var(--ink-secondary);
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .clock-time {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--emerald-900);
+            font-size: 0.74rem;
+            border-right: 1px solid var(--hairline-strong);
+            padding-right: 0.45rem;
+        }
+
+        .icon-action {
+            position: relative;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid var(--hairline);
+            background: #ffffff;
+            color: var(--ink-secondary);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .icon-action:hover { border-color: var(--emerald-600); color: var(--emerald-800); background: var(--emerald-50); }
+
+        .notif-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 999px;
+            background: #d97706;
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.62rem;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 0 2px #ffffff;
+        }
+
+        .notif-popover {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 320px;
+            background: #ffffff;
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--r-md);
+            box-shadow: var(--shadow-modal);
+            padding: 0.65rem;
+            display: none;
+            z-index: 75;
+        }
+        .notif-popover.is-open { display: block; }
+        .notif-item { padding: 0.65rem 0.75rem; border-radius: 10px; background: var(--ivory-tint); border: 1px solid var(--hairline); margin-bottom: 0.45rem; font-size: 0.79rem; }
+        .notif-item strong { display: block; color: var(--emerald-950); font-size: 0.8rem; }
+        .notif-item span { color: var(--ink-muted); font-size: 0.72rem; }
+
+        .profile-menu { position: relative; }
+        .profile-trigger {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            height: 38px;
+            padding: 0.2rem 0.3rem 0.2rem 0.7rem;
+            border-radius: 12px;
+            border: 1px solid var(--hairline);
+            background: #ffffff;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+        }
+        .profile-avatar { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--emerald-600), var(--emerald-900)); color: #ffffff; font-size: 0.8rem; font-weight: 800; display: grid; place-items: center; }
+        .profile-meta { text-align: right; line-height: 1.15; }
+        .profile-name { display: block; font-size: 0.78rem; font-weight: 700; color: var(--emerald-950); }
+        .profile-role { display: block; font-size: 0.66rem; font-weight: 600; color: var(--ink-muted); }
+
+        .profile-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 232px;
+            background: #ffffff;
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-md);
+            box-shadow: var(--shadow-modal);
+            padding: 0.45rem;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: all 0.2s ease;
+            z-index: 65;
+        }
+        .profile-dropdown.is-open { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-btn { width: 100%; display: flex; align-items: center; gap: 0.55rem; padding: 0.6rem 0.75rem; border: none; background: transparent; border-radius: 9px; font-family: 'Cairo', sans-serif; font-size: 0.81rem; font-weight: 600; color: var(--ink-primary); cursor: pointer; text-align: right; }
+        .dropdown-btn:hover { background: var(--emerald-50); color: var(--emerald-800); }
+        .dropdown-btn.is-danger { color: var(--st-damage-fg); }
+        .dropdown-btn.is-danger:hover { background: var(--st-damage-bg); }
+        .dropdown-sep { height: 1px; background: var(--hairline); margin: 0.35rem 0.45rem; }
+
+        /* =====================================================================
+           المحتوى الرئيسي والبطاقات
+           ===================================================================== */
+        .page-main {
+            position: relative;
+            z-index: 10;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.55rem 1.4rem 2.75rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.85rem;
+        }
+
+        .hotel-focus-bar {
+            display: none;
+            background: #ffffff;
+            border: 1px solid rgba(14, 102, 92, 0.25);
+            border-right: 5px solid var(--emerald-700);
+            border-radius: var(--r-lg);
+            padding: 0.95rem 1.3rem;
+            box-shadow: var(--shadow-card);
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .hotel-focus-bar.is-visible { display: flex; }
+        .hotel-focus-meta { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--ink-secondary); }
+        .hotel-focus-meta strong { color: var(--emerald-950); }
+
         .hero-panel {
-            position: relative; overflow: hidden; border-radius: var(--r-xl);
+            position: relative;
+            overflow: hidden;
+            border-radius: var(--r-xl);
             background: linear-gradient(125deg, var(--emerald-950) 0%, var(--emerald-800) 58%, var(--emerald-700) 100%);
-            color: #fff; padding: 2rem 2.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap;
+            color: #ffffff;
+            padding: 2rem 2.2rem;
+            display: grid;
+            grid-template-columns: 1.35fr auto;
+            align-items: center;
+            gap: 1.4rem;
+            box-shadow: 0 22px 48px -20px rgba(2, 26, 23, 0.48);
         }
-        .hero-title { font-size: clamp(1.4rem, 2.4vw, 1.95rem); font-weight: 800; }
-        .hero-subtitle { margin-top: 0.4rem; font-size: 0.9rem; color: rgba(233,245,243,0.88); }
-        .btn-ivory {
-            height: 44px; padding: 0 1.3rem; border-radius: 12px; background: #fff; color: var(--emerald-950);
-            font-family: 'Cairo', sans-serif; font-size: 0.88rem; font-weight: 800; text-decoration: none;
-            display: inline-flex; align-items: center; gap: 0.5rem; border: none; cursor: pointer;
-        }
-        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; }
-        .kpi-tile { background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: 1.2rem 1.35rem; box-shadow: var(--shadow-card); }
+
+        .hero-watermark { position: absolute; left: -48px; bottom: -72px; width: 280px; height: 280px; opacity: 0.08; stroke: #ffffff; pointer-events: none; }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-eyebrow { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.28rem 0.82rem; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.75rem; font-weight: 700; color: #e2f5f2; margin-bottom: 0.75rem; }
+        .hero-title { font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 800; line-height: 1.2; }
+        .hero-subtitle { margin-top: 0.45rem; font-size: 0.9rem; color: rgba(233, 245, 243, 0.86); max-width: 64ch; }
+        .hero-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+        .btn-ivory { height: 42px; padding: 0 1.15rem; border: none; border-radius: 12px; background: #ffffff; color: var(--emerald-950); font-family: 'Cairo', sans-serif; font-size: 0.85rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35); transition: transform 0.2s ease; }
+        .btn-ivory:hover { transform: translateY(-2px); }
+        .btn-ghost-light { height: 42px; padding: 0 1rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(255, 255, 255, 0.09); color: #ffffff; font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem; transition: background 0.2s ease; }
+        .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.18); }
+
+        /* KPIs */
+        .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.05rem; }
+        .kpi-tile { background: var(--ivory-card); border: 1px solid var(--hairline); border-radius: var(--r-lg); padding: 1.2rem 1.3rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 0.75rem; transition: transform 0.22s ease, border-color 0.22s ease; }
+        .kpi-tile:hover { transform: translateY(-2px); border-color: var(--hairline-strong); }
+        .kpi-head { display: flex; align-items: center; justify-content: space-between; }
         .kpi-label { font-size: 0.82rem; font-weight: 700; color: var(--ink-secondary); }
-        .kpi-num { font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--emerald-950); margin-top: 0.35rem; }
-        .modules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2rem; }
+        .kpi-badge-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; }
+        .kpi-badge-icon.em { background: var(--emerald-50); color: var(--emerald-800); }
+        .kpi-badge-icon.bl { background: var(--st-audit-bg); color: var(--st-audit-fg); }
+        .kpi-badge-icon.am { background: var(--st-transfer-bg); color: var(--st-transfer-fg); }
+        .kpi-badge-icon.rs { background: var(--st-damage-bg); color: var(--st-damage-fg); }
+        .kpi-foot { display: flex; align-items: baseline; justify-content: space-between; }
+        .kpi-num { font-family: 'Montserrat', 'Cairo', sans-serif; font-size: 1.68rem; font-weight: 700; color: var(--emerald-950); line-height: 1; }
+        .kpi-delta { font-size: 0.72rem; font-weight: 700; padding: 0.2rem 0.55rem; border-radius: 999px; background: var(--emerald-50); color: var(--emerald-800); }
+
+        /* الرسوم البيانية */
+        .analytics-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.15rem; }
+        .chart-card { background: var(--ivory-card); border: 1px solid var(--hairline); border-radius: var(--r-xl); padding: 1.35rem 1.45rem; box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 1rem; }
+        .chart-header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+        .chart-header h3 { font-size: 0.98rem; font-weight: 800; color: var(--emerald-950); }
+        .chart-header span { font-size: 0.75rem; color: var(--ink-muted); font-weight: 600; }
+        .chart-svg-wrap { position: relative; width: 100%; min-height: 210px; }
+
+        .chart-tooltip { position: fixed; z-index: 110; background: var(--emerald-950); color: #ffffff; padding: 0.45rem 0.75rem; border-radius: 9px; font-size: 0.75rem; font-weight: 700; pointer-events: none; box-shadow: var(--shadow-lift); display: none; border: 1px solid rgba(255,255,255,0.16); }
+
+        @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+        .bar-anim { transform-box: fill-box; transform-origin: bottom; animation: barGrow 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .donut-legend { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.55rem; }
+        .legend-row { display: flex; align-items: center; justify-content: space-between; padding: 0.45rem 0.65rem; border-radius: 9px; background: var(--ivory-tint); border: 1px solid var(--hairline); font-size: 0.77rem; font-weight: 700; }
+        .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-left: 0.4rem; }
+
+        /* عناوين الأقسام */
+        .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.95rem; flex-wrap: wrap; }
+        .section-heading-left { display: flex; align-items: center; gap: 0.7rem; }
+        .section-accent { width: 4px; height: 22px; border-radius: 99px; background: linear-gradient(180deg, var(--emerald-600), var(--emerald-950)); }
+        .section-heading h2 { font-size: 1.14rem; font-weight: 800; color: var(--emerald-950); }
+        .section-heading p { font-size: 0.79rem; color: var(--ink-muted); }
+
+        /* الوحدات التشغيلية الأساسية */
+        .modules-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.15rem; }
         .module-tile {
-            position: relative; background: #fff; border: 1px solid var(--hairline); border-radius: var(--r-xl);
-            padding: 1.55rem 1.45rem; text-align: right; font-family: 'Cairo', sans-serif; text-decoration: none; color: inherit;
-            display: flex; flex-direction: column; gap: 0.95rem; box-shadow: var(--shadow-card); cursor: pointer;
-            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            position: relative;
+            background: var(--ivory-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-xl);
+            padding: 1.45rem 1.45rem;
+            text-align: right;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.95rem;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+            overflow: hidden;
         }
-        .module-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--emerald-600); }
-        .module-tile.is-primary { background: linear-gradient(160deg, #fff 0%, #eef7f5 100%); border-color: rgba(8,77,70,0.28); }
-        .module-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-        .duotone-badge { width: 58px; height: 58px; border-radius: 16px; background: var(--emerald-50); border: 1px solid rgba(14,102,92,0.16); display: grid; place-items: center; color: var(--emerald-800); }
-        .module-tile.is-primary .duotone-badge { background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950)); color: #fff; }
-        .module-num { font-family: 'Montserrat', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--emerald-700); background: var(--emerald-50); padding: 0.25rem 0.65rem; border-radius: 999px; }
-        .module-title { font-size: 1.08rem; font-weight: 800; color: var(--emerald-950); }
-        .module-desc { font-size: 0.84rem; color: var(--ink-secondary); line-height: 1.55; }
-        .module-footer { margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 0.82rem; font-weight: 700; color: var(--emerald-800); }
-        .site-footer { max-width: 1380px; width: 100%; margin: 0 auto; padding: 1.2rem 1.5rem 1.8rem; border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; font-size: 0.79rem; color: var(--ink-muted); flex-wrap: wrap; gap: 0.5rem; }
-        @media (max-width: 1024px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } .modules-grid { grid-template-columns: repeat(2, 1fr); } }
-        @media (max-width: 640px) { .kpi-strip { grid-template-columns: 1fr; } .modules-grid { grid-template-columns: 1fr; } }
+        .module-tile::after { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--emerald-800), var(--emerald-600)); transform: scaleX(0); transform-origin: right; transition: transform 0.3s ease; }
+        .module-tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); border-color: var(--hairline-strong); }
+        .module-tile:hover::after { transform: scaleX(1); }
+        .module-tile.is-primary { background: linear-gradient(160deg, #ffffff 0%, #eef7f5 100%); border-color: rgba(8, 77, 70, 0.24); }
+
+        .module-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; width: 100%; }
+        .duotone-badge { width: 54px; height: 54px; border-radius: 15px; background: var(--emerald-50); border: 1px solid rgba(14, 102, 92, 0.14); display: grid; place-items: center; color: var(--emerald-800); transition: all 0.28s ease; }
+        .module-tile.is-primary .duotone-badge { background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950)); color: #ffffff; border-color: transparent; }
+        .module-tile:hover .duotone-badge { background: linear-gradient(145deg, var(--emerald-700), var(--emerald-900)); color: #ffffff; }
+        .module-tag { font-size: 0.7rem; font-weight: 700; color: var(--emerald-700); background: var(--emerald-50); border: 1px solid rgba(14, 102, 92, 0.12); padding: 0.22rem 0.65rem; border-radius: 999px; }
+        .module-title { font-size: 1.06rem; font-weight: 800; color: var(--emerald-950); }
+        .module-desc { font-size: 0.82rem; color: var(--ink-secondary); line-height: 1.55; }
+        .module-footer { margin-top: auto; padding-top: 0.8rem; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; width: 100%; font-size: 0.8rem; font-weight: 700; color: var(--emerald-800); }
+
+        /* سجل الأصول والحركات */
+        .ledger-card { background: var(--ivory-card); border: 1px solid var(--hairline); border-radius: var(--r-xl); box-shadow: var(--shadow-card); overflow: hidden; }
+        .ledger-toolbar { padding: 1.05rem 1.35rem; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 0.9rem; flex-wrap: wrap; }
+        .filter-group { display: flex; align-items: center; gap: 0.42rem; flex-wrap: wrap; }
+        .filter-chip { padding: 0.35rem 0.85rem; border-radius: 999px; border: 1px solid var(--hairline); background: #ffffff; font-family: 'Cairo', sans-serif; font-size: 0.78rem; font-weight: 700; color: var(--ink-secondary); cursor: pointer; transition: all 0.18s ease; }
+        .filter-chip:hover { border-color: var(--emerald-600); color: var(--emerald-800); }
+        .filter-chip.is-active { background: var(--emerald-900); border-color: var(--emerald-900); color: #ffffff; }
+
+        .ledger-meta-actions { display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; }
+        .ledger-count { font-size: 0.79rem; font-weight: 700; color: var(--ink-muted); margin-left: 0.25rem; }
+
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 780px; text-align: right; }
+        thead th { background: var(--ivory-tint); padding: 0.82rem 1.25rem; font-size: 0.76rem; font-weight: 700; color: var(--ink-muted); border-bottom: 1px solid var(--hairline); white-space: nowrap; }
+        tbody td { padding: 0.9rem 1.25rem; font-size: 0.84rem; font-weight: 600; color: var(--ink-primary); border-bottom: 1px solid rgba(5, 56, 51, 0.06); vertical-align: middle; }
+        tbody tr:last-child td { border-bottom: none; }
+        tbody tr:hover { background: var(--emerald-50); }
+
+        .code-pill { font-family: 'Montserrat', sans-serif; font-size: 0.76rem; font-weight: 700; color: var(--emerald-900); background: var(--emerald-100); padding: 0.22rem 0.58rem; border-radius: 7px; direction: ltr; display: inline-block; }
+
+        .status-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.26rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; white-space: nowrap; }
+        .status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+        .st-active { background: var(--st-active-bg); color: var(--st-active-fg); }
+        .st-active::before { background: var(--st-active-dot); }
+        .st-audit { background: var(--st-audit-bg); color: var(--st-audit-fg); }
+        .st-audit::before { background: var(--st-audit-dot); }
+        .st-transfer { background: var(--st-transfer-bg); color: var(--st-transfer-fg); }
+        .st-transfer::before { background: var(--st-transfer-dot); }
+        .st-damage { background: var(--st-damage-bg); color: var(--st-damage-fg); }
+        .st-damage::before { background: var(--st-damage-dot); }
+
+        .row-btn { padding: 0.34rem 0.75rem; border-radius: 8px; border: 1px solid var(--hairline-strong); background: #ffffff; color: var(--emerald-900); font-family: 'Cairo', sans-serif; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 0.3rem; }
+        .row-btn:hover { background: var(--emerald-900); border-color: var(--emerald-900); color: #ffffff; }
+        .row-btn.excel { border-color: rgba(14, 102, 92, 0.35); color: var(--emerald-800); }
+
+        /* =====================================================================
+           نافذة استعراض تفاصيل الأصل الكاملة (مطابقة لنموذج الإدخال رقم 1)
+           ===================================================================== */
+        .dialog-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 95;
+            background: rgba(2, 26, 23, 0.54);
+            backdrop-filter: blur(7px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+        .dialog-backdrop.is-open { opacity: 1; visibility: visible; }
+        .dialog-panel { width: 100%; max-width: 960px; max-height: 92vh; background: #ffffff; border-radius: var(--r-xl); border: 1px solid var(--hairline); box-shadow: var(--shadow-modal); display: flex; flex-direction: column; overflow: hidden; }
+        .dialog-header { padding: 1.15rem 1.45rem; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; background: var(--ivory-tint); gap: 1rem; }
+        .dialog-title-group { display: flex; align-items: center; gap: 0.7rem; }
+        .dialog-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--emerald-50); color: var(--emerald-800); display: grid; place-items: center; }
+        .dialog-title { font-size: 1.03rem; font-weight: 800; color: var(--emerald-950); }
+        .dialog-subtitle { font-size: 0.74rem; color: var(--ink-muted); font-weight: 600; }
+        .dialog-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--hairline); background: #fff; color: var(--ink-secondary); font-size: 1.2rem; cursor: pointer; }
+        .dialog-close:hover { background: var(--st-damage-bg); color: var(--st-damage-fg); }
+        .dialog-body { padding: 1.35rem 1.45rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1.15rem; }
+        .dialog-footer { padding: 0.95rem 1.45rem; border-top: 1px solid var(--hairline); background: var(--ivory-tint); display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+
+        .form-section-box {
+            border: 1px solid var(--hairline);
+            border-radius: var(--r-lg);
+            background: var(--ivory-tint);
+            padding: 1rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        .form-section-title {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--emerald-900);
+            border-bottom: 1px solid var(--hairline);
+            padding-bottom: 0.45rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .detail-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+        .detail-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .detail-box {
+            padding: 0.72rem 0.88rem;
+            border-radius: 12px;
+            background: #ffffff;
+            border: 1px solid var(--hairline);
+        }
+        .detail-box.is-full { grid-column: 1 / -1; }
+        .detail-box span { display: block; font-size: 0.71rem; font-weight: 700; color: var(--ink-muted); }
+        .detail-box strong { display: block; margin-top: 0.22rem; font-size: 0.86rem; font-weight: 800; color: var(--emerald-950); word-break: break-word; }
+
+        .asset-photo-preview {
+            max-width: 280px;
+            max-height: 180px;
+            border-radius: 12px;
+            border: 1px solid var(--hairline-strong);
+            object-fit: cover;
+            margin-top: 0.4rem;
+        }
+
+        .btn-emerald { height: 40px; padding: 0 1.15rem; border: none; border-radius: 10px; background: var(--emerald-900); color: #fff; font-family: 'Cairo', sans-serif; font-size: 0.83rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+        .btn-emerald:hover { background: var(--emerald-800); }
+        .btn-secondary { height: 40px; padding: 0 1rem; border-radius: 10px; border: 1px solid var(--hairline-strong); background: #fff; color: var(--ink-secondary); font-family: 'Cairo', sans-serif; font-size: 0.83rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+
+        /* Toast & Footer */
+        .toast-stack { position: fixed; bottom: 1.35rem; left: 1.35rem; z-index: 130; display: flex; flex-direction: column; gap: 0.55rem; }
+        .toast-item { max-width: 390px; background: var(--emerald-950); color: #fff; border: 1px solid rgba(167,243,208,0.24); border-radius: 13px; padding: 0.78rem 1.05rem; font-size: 0.82rem; font-weight: 600; box-shadow: 0 16px 36px rgba(2,26,23,0.32); display: flex; align-items: center; gap: 0.55rem; }
+
+        .site-footer { position: relative; z-index: 10; max-width: 1400px; width: 100%; margin: 0 auto; padding: 1.15rem 1.4rem 1.75rem; border-top: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.78rem; font-weight: 600; color: var(--ink-muted); flex-wrap: wrap; }
+
+        @media print {
+            .site-header, .hero-actions, .ledger-toolbar, .row-btn, .toast-stack, .dialog-backdrop, .architectural-backdrop, .hotel-focus-bar .btn-secondary { display: none !important; }
+            body { background: #fff; }
+            .hero-panel { background: #053833 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+        }
+
+        @media (max-width: 1120px) {
+            .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+            .analytics-grid { grid-template-columns: 1fr; }
+            .modules-grid { grid-template-columns: repeat(2, 1fr); }
+            .hero-panel { grid-template-columns: 1fr; }
+            .datetime-chip { display: none; }
+        }
+
+        @media (max-width: 720px) {
+            .modules-grid { grid-template-columns: 1fr; }
+            .detail-grid-3, .detail-grid-2, .donut-legend { grid-template-columns: 1fr; }
+            .profile-meta { display: none; }
+        }
     </style>
 </head>
 <body>
-    <header class="site-header">
+    <div class="architectural-backdrop" aria-hidden="true"></div>
+    <div class="chart-tooltip" id="chartTooltip"></div>
+
+    <header class="site-header" id="siteHeader">
         <div class="header-container">
-            <a href="dashboard.html" class="brand-lockup">
-                <div class="brand-mark"><svg data-diamond-logo viewBox="0 0 200 200" fill="none"></svg></div>
-                <div>
-                    <div class="brand-ar">الماسة <span style="color:#ccc;font-weight:400;">|</span> <span class="brand-en">ALMASSA</span></div>
-                    <div style="font-size:0.74rem;color:var(--ink-muted);" id="userGreeting">نظام إدارة الجرد والأصول</div>
+            <a href="#top" class="brand-lockup" id="top">
+                <div class="brand-mark">
+                    <svg data-diamond-logo viewBox="0 0 200 200" fill="none" aria-hidden="true"></svg>
+                </div>
+                <div class="brand-titles">
+                    <div class="brand-top-line">
+                        <span class="brand-ar">الماسة</span>
+                        <span class="brand-sep">|</span>
+                        <span class="brand-en">ALMASSA</span>
+                    </div>
+                    <span class="brand-caption">نظام إدارة الجرد والأصول</span>
                 </div>
             </a>
+
+            <!-- محدد الفندق -->
+            <div class="hotel-picker" title="تخصيص عرض فندق محدد">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/>
+                </svg>
+                <label for="hotelFilter" style="position:absolute;width:1px;height:1px;overflow:hidden;">الفندق</label>
+                <select id="hotelFilter">
+                    <option value="all">جميع فنادق الماسة</option>
+                    <option value="almassa-rawdah">الماسة الروضة — مكة</option>
+                    <option value="almassa-aziziyah">الماسة العزيزية — مكة</option>
+                    <option value="almassa-jarwal">الماسة جرول — مكة</option>
+                </select>
+            </div>
+
+            <!-- البحث الفوري المتسلسل -->
+            <div class="search-box" id="searchBox">
+                <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input type="search" id="globalSearch" class="search-input" placeholder="ابحث من أول حرف أو رقم (باركود، أصل، فئة...)" autocomplete="off">
+                <button type="button" class="search-clear" id="searchClear" aria-label="مسح البحث">&times;</button>
+                <span class="search-kbd">/</span>
+                <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="نتائج البحث المقترحة"></div>
+            </div>
+
             <div class="header-controls">
-                <a href="add_asset.html" class="nav-pill" style="background:var(--emerald-900);color:#fff;border-color:var(--emerald-900);">+ إضافة أصل</a>
-                <a href="assets.html" class="nav-pill">عرض الأصول كاملة</a>
-                <a href="login.html" class="nav-pill danger" onclick="localStorage.removeItem('almassa_user');">تسجيل الخروج</a>
+                <div class="datetime-chip">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                    </svg>
+                    <span id="liveDateLabel">...</span>
+                    <span class="clock-time" id="liveClockLabel">--:--:--</span>
+                </div>
+
+                <div style="position:relative;">
+                    <button type="button" class="icon-action" id="notifTrigger" aria-label="الإشعارات" title="الإشعارات">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                        <span class="notif-badge" id="notifBadge">3</span>
+                    </button>
+                    <div class="notif-popover" id="notifPopover">
+                        <div class="notif-item"><strong>اعتماد 3 طلبات تحويل</strong><span>الماسة الروضة — مكة • منذ 12 دقيقة</span></div>
+                        <div class="notif-item"><strong>إغلاق جرد الطابق 14</strong><span>مطابقة 99.4% • اليوم</span></div>
+                        <div class="notif-item"><strong>محضر تحكير بانتظار اللجنة</strong><span>كرسي ضيافة تنفيذي ALM-2026-0815</span></div>
+                    </div>
+                </div>
+
+                <div class="profile-menu">
+                    <button type="button" class="profile-trigger" id="profileTrigger" aria-expanded="false">
+                        <span class="profile-avatar">م</span>
+                        <span class="profile-meta">
+                            <span class="profile-name" id="userNameLabel">مدير الأصول</span>
+                            <span class="profile-role">الإدارة التنفيذية</span>
+                        </span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#657c79" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <button type="button" class="dropdown-btn" onclick="navigateToModule('allAssets')">عرض كافة الأصول بتفاصيلها</button>
+                        <button type="button" class="dropdown-btn" onclick="exportAssetsCSV()">تصدير CSV</button>
+                        <button type="button" class="dropdown-btn" onclick="exportAssetsExcel()">فتح على Excel (.xls)</button>
+                        <div class="dropdown-sep"></div>
+                        <button type="button" class="dropdown-btn is-danger" onclick="logoutSession()">تسجيل الخروج</button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
 
     <main class="page-main">
-        <section class="hero-panel">
+        <!-- شريط تفاصيل الفندق المخصص -->
+        <section class="hotel-focus-bar" id="hotelFocusBar" aria-label="تفاصيل الفندق المحدد">
             <div>
-                <h1 class="hero-title">لوحة التحكم الرئيسية لإدارة الجرد والأصول</h1>
-                <p class="hero-subtitle">نظام متكامل ومترابط لتسجيل الأصول، طباعة جميع البيانات، تنفيذ الجرد الفعلي، التحويل، التحكير والإتلاف، واستعراض السجل الشامل.</p>
+                <strong id="hotelFocusTitle" style="font-size:0.98rem;color:var(--emerald-950);"></strong>
+                <div class="hotel-focus-meta" id="hotelFocusMeta"></div>
             </div>
-            <a href="add_asset.html" class="btn-ivory">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>الدخول لصفحة إضافة أصل (1)</span>
-            </a>
+            <button type="button" class="btn-secondary" onclick="resetHotelFilter()">عرض جميع الفنادق</button>
         </section>
 
-        <section class="kpi-strip">
-            <div class="kpi-tile"><div class="kpi-label">إجمالي الأصول المسجلة</div><div class="kpi-num" id="kpiTotal">0</div></div>
-            <div class="kpi-tile"><div class="kpi-label">الموجودة / النشطة</div><div class="kpi-num" id="kpiActive">0</div></div>
-            <div class="kpi-tile"><div class="kpi-label">المحوّلة (داخل / خارج)</div><div class="kpi-num" id="kpiTransfer">0</div></div>
-            <div class="kpi-tile"><div class="kpi-label">المحكّرة / التالفة / المفقودة</div><div class="kpi-num" id="kpiOther">0</div></div>
+        <!-- Hero -->
+        <section class="hero-panel" aria-label="ملخص النظام">
+            <svg class="hero-watermark" data-diamond-logo viewBox="0 0 200 200" fill="none" aria-hidden="true"></svg>
+            <div class="hero-content">
+                <div class="hero-eyebrow">
+                    <span>هوية الماسة المؤسسية</span>
+                    <span>&bull;</span>
+                    <span id="heroHotelTag">جميع الفنادق — مكة المكرمة</span>
+                </div>
+                <h1 class="hero-title">لوحة التحكم الرئيسية لإدارة الجرد والأصول</h1>
+                <p class="hero-subtitle">منظومة موحدة لتسجيل الأصول، طباعة الباركود، تنفيذ الجرد الفعلي، تتبع التحويلات داخل وخارج الفندق، وتوثيق محاضر التحكير والإتلاف.</p>
+            </div>
+            <div class="hero-actions">
+                <button type="button" class="btn-ivory" onclick="navigateToModule('allAssets')">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                    <span>عرض كافة الأصول</span>
+                </button>
+                <button type="button" class="btn-ivory" onclick="navigateToModule('add')">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    <span>إدخال أصل جديد</span>
+                </button>
+                <button type="button" class="btn-ghost-light" onclick="window.print()">طباعة</button>
+                <button type="button" class="btn-ghost-light" onclick="exportAssetsCSV()">CSV</button>
+                <button type="button" class="btn-ghost-light" onclick="exportAssetsExcel()">Excel</button>
+            </div>
         </section>
 
-        <section class="modules-grid">
-            <!-- 1. الإدخال (إضافة أصل) -->
-            <a href="add_asset.html" class="module-tile is-primary">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <path d="M14 3.5L23.5 9V19L14 24.5L4.5 19V9L14 3.5Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M4.5 9L14 14.5L23.5 9M14 14.5V24.5" stroke="currentColor" stroke-width="1.6"/>
-                            <circle cx="21.5" cy="21.5" r="4.5" fill="#157d72" stroke="#fff" stroke-width="1.6"/>
-                            <path d="M21.5 19.5V23.5M19.5 21.5H23.5" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <span class="module-num">1 • إدخال</span>
+        <!-- KPIs -->
+        <section class="kpi-strip" aria-label="المؤشرات الرئيسية">
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span class="kpi-label">إجمالي الأصول المسجلة</span>
+                    <span class="kpi-badge-icon em"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
                 </div>
-                <h2 class="module-title">إدخال / إضافة أصل جديد</h2>
-                <p class="module-desc">يفتح صفحة الإدخال الكاملة (الدليل، البيانات المالية، الإهلاك، العملات، مركز التكلفة، أمين العهدة، الفاتورة، الإهلاك الافتتاحي، وطباعة الباركود).</p>
-                <div class="module-footer"><span>الانتقال لصفحة الإدخال</span><span>&larr;</span></div>
-            </a>
+                <div class="kpi-foot">
+                    <span class="kpi-num" id="kpiTotal">0</span>
+                    <span class="kpi-delta">+4.2% شهرياً</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span class="kpi-label">أصول قيد الجرد</span>
+                    <span class="kpi-badge-icon bl"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                </div>
+                <div class="kpi-foot">
+                    <span class="kpi-num" id="kpiAudit">0</span>
+                    <span class="kpi-delta">لجان نشطة</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span class="kpi-label">عمليات التحويل</span>
+                    <span class="kpi-badge-icon am"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></span>
+                </div>
+                <div class="kpi-foot">
+                    <span class="kpi-num" id="kpiTransfer">0</span>
+                    <span class="kpi-delta">داخل / خارج</span>
+                </div>
+            </article>
+            <article class="kpi-tile">
+                <div class="kpi-head">
+                    <span class="kpi-label">أصول محكّرة / تالفة</span>
+                    <span class="kpi-badge-icon rs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                </div>
+                <div class="kpi-foot">
+                    <span class="kpi-num" id="kpiDamage">0</span>
+                    <span class="kpi-delta">بانتظار اللجنة</span>
+                </div>
+            </article>
+        </section>
 
-            <!-- 2. الطباعة -->
-            <a href="assets.html?action=print" class="module-tile">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <rect x="4.5" y="10" width="19" height="9.5" rx="2.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M8 10V4.5H20V10M8 16.5H20V23.5H8V16.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M11 19.5V21.5M14 19.5V21.5M17 19.5V21.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                    <span class="module-num">2 • طباعة</span>
+        <!-- الرسوم البيانية الحية المتحركة -->
+        <section class="analytics-grid" aria-label="الرسوم البيانية الحية">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>توزيع الحركات والأصول الحية</h3>
+                    <span>مؤشر تفاعلي مباشر</span>
                 </div>
-                <h2 class="module-title">طباعة كافة بيانات الأصول</h2>
-                <p class="module-desc">طباعة السجل الشامل لكل بيانات الأصول وتفاصيلها المالية ومواقعها بالتنسيق الرسمي للطباعة أو PDF.</p>
-                <div class="module-footer"><span>فتح ومعاينة الطباعة</span><span>&larr;</span></div>
-            </a>
+                <div class="chart-svg-wrap" id="barChartWrap"></div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3>نسب حالات الجرد والتشغيل</h3>
+                    <span>تحديث فوري من القاعدة</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:1.1rem;flex-wrap:wrap;">
+                    <div id="donutChartWrap" style="width:165px;height:165px;flex-shrink:0;"></div>
+                    <div class="donut-legend" id="donutLegend" style="flex:1;"></div>
+                </div>
+            </div>
+        </section>
 
-            <!-- 3. الجرد -->
-            <a href="assets.html?mode=audit" class="module-tile">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <rect x="5" y="5" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M9.5 14.3L12.6 17.4L18.8 10.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+        <!-- الوحدات التشغيلية الأساسية: تحويل مباشر للصفحة المعنية -->
+        <section aria-label="الوحدات الأساسية">
+            <div class="section-heading">
+                <div class="section-heading-left">
+                    <span class="section-accent"></span>
+                    <div>
+                        <h2>الوحدات التشغيلية الأساسية</h2>
+                        <p>قوائم أيقونية بألوان وهوية شركة الماسة — نقر مباشر لصفحة الوحدة</p>
                     </div>
-                    <span class="module-num">3 • جرد</span>
                 </div>
-                <h2 class="module-title">الجرد (الموجود والمفقود)</h2>
-                <p class="module-desc">حصر وضبط كافة الأصول الموجودة والمفقودة ومطابقتها مع السجل الرقمي وتحديث حالة الجرد فوراً.</p>
-                <div class="module-footer"><span>بدء الحصر والجرد</span><span>&larr;</span></div>
-            </a>
+            </div>
 
-            <!-- 4. التحويل داخل وخارج الفندق -->
-            <a href="assets.html?mode=transfer" class="module-tile">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <path d="M5.5 23V6.5A2 2 0 0 1 7.5 4.5H15A2 2 0 0 1 17 6.5V12" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M15.5 17H23.5M20.5 14L23.5 17L20.5 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M23.5 22.5H15.5M18.5 19.5L15.5 22.5L18.5 25.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
+            <div class="modules-grid">
+                <button type="button" class="module-tile is-primary" data-route="add" onclick="navigateToModule('add')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <path d="M14 3.5L23.5 9V19L14 24.5L4.5 19V9L14 3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M4.5 9L14 14.5L23.5 9M14 14.5V24.5" stroke="currentColor" stroke-width="1.6"/>
+                                <circle cx="21.5" cy="21.5" r="4.5" fill="var(--emerald-600)" stroke="#ffffff" stroke-width="1.6"/>
+                                <path d="M21.5 19.5V23.5M19.5 21.5H23.5" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">أساسي</span>
                     </div>
-                    <span class="module-num">4 • تحويل</span>
-                </div>
-                <h2 class="module-title">التحويل داخل وخارج الفندق</h2>
-                <p class="module-desc">إدارة وتوثيق نقل الأصول بين الأقسام والطوابق داخل الفندق أو إلى الفروع الخارجية.</p>
-                <div class="module-footer"><span>فتح عمليات التحويل</span><span>&larr;</span></div>
-            </a>
+                    <div>
+                        <h3 class="module-title">إدخال الأصول</h3>
+                        <p class="module-desc">تسجيل الأصول الجديدة وتوليد رقم باركود وتحديد الفندق والعهدة والموقع.</p>
+                    </div>
+                    <div class="module-footer"><span>فتح نموذج الإدخال</span><span>&larr;</span></div>
+                </button>
 
-            <!-- 5. التحكير أو الإتلاف -->
-            <a href="assets.html?mode=damage" class="module-tile">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <path d="M14 3.5L22.5 7V13.8C22.5 19 18.9 22.8 14 24.5C9.1 22.8 5.5 19 5.5 13.8V7L14 3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M14 9.8V15.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                            <circle cx="14" cy="18.5" r="1.2" fill="currentColor"/>
-                        </svg>
+                <button type="button" class="module-tile" data-route="print" onclick="navigateToModule('print')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <rect x="4.5" y="10" width="19" height="9.5" rx="2.5" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M8 10V4.5H20V10M8 16.5H20V23.5H8V16.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">باركود وتقارير</span>
                     </div>
-                    <span class="module-num">5 • تحكير / إتلاف</span>
-                </div>
-                <h2 class="module-title">التحكير أو الإتلاف</h2>
-                <p class="module-desc">تسجيل ومتابعة محاضر التحكير والإتلاف للأصول التالفة أو المستبعدة من الخدمة.</p>
-                <div class="module-footer"><span>إدارة التحكير والإتلاف</span><span>&larr;</span></div>
-            </a>
+                    <div>
+                        <h3 class="module-title">الطباعة</h3>
+                        <p class="module-desc">طباعة ملصقات الباركود وكشوفات الجرد وتصدير CSV وExcel.</p>
+                    </div>
+                    <div class="module-footer"><span>مركز الطباعة</span><span>&larr;</span></div>
+                </button>
 
-            <!-- 6. عرض الأصول كاملة -->
-            <a href="assets.html" class="module-tile">
-                <div class="module-top">
-                    <div class="duotone-badge">
-                        <svg width="30" height="30" viewBox="0 0 28 28" fill="none">
-                            <rect x="4" y="5" width="20" height="18" rx="3" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M4 10.5H24M10.5 10.5V23M14 15H20M14 19H18.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-                        </svg>
+                <button type="button" class="module-tile" data-route="audit" onclick="navigateToModule('audit')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <rect x="5" y="5" width="18" height="18" rx="4" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M9.5 14.3L12.6 17.4L18.8 10.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">جرد فعلي</span>
                     </div>
-                    <span class="module-num">6 • السجل الكامل</span>
+                    <div>
+                        <h3 class="module-title">الجرد</h3>
+                        <p class="module-desc">إدارة جلسات الجرد الفعلي ومطابقة الأصول الممسوحة مع السجل المركزي.</p>
+                    </div>
+                    <div class="module-footer"><span>بدء جلسة جرد</span><span>&larr;</span></div>
+                </button>
+
+                <button type="button" class="module-tile" data-route="transfer" onclick="navigateToModule('transfer')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <path d="M5.5 23V6.5A2 2 0 0 1 7.5 4.5H15A2 2 0 0 1 17 6.5V12" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M15.5 17H23.5M20.5 14L23.5 17L20.5 20M23.5 22.5H15.5M18.5 19.5L15.5 22.5L18.5 25.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">نقل وعُهد</span>
+                    </div>
+                    <div>
+                        <h3 class="module-title">التحويل داخل وخارج الفندق</h3>
+                        <p class="module-desc">إصدار أوامر نقل الأصول بين الأقسام والطوابق أو خارج الفندق.</p>
+                    </div>
+                    <div class="module-footer"><span>إنشاء أمر تحويل</span><span>&larr;</span></div>
+                </button>
+
+                <button type="button" class="module-tile" data-route="damage" onclick="navigateToModule('damage')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <path d="M14 3.5L22.5 7V13.8C22.5 19 18.9 22.8 14 24.5C9.1 22.8 5.5 19 5.5 13.8V7L14 3.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <path d="M14 9.8V15.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                <circle cx="14" cy="18.5" r="1.2" fill="currentColor"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">لجنة اعتماد</span>
+                    </div>
+                    <div>
+                        <h3 class="module-title">التحكير والإتلاف</h3>
+                        <p class="module-desc">توثيق محاضر التحكير والإتلاف للأصول التالفة واعتمادها.</p>
+                    </div>
+                    <div class="module-footer"><span>تسجيل محضر</span><span>&larr;</span></div>
+                </button>
+
+                <button type="button" class="module-tile" data-route="allAssets" onclick="navigateToModule('allAssets')">
+                    <div class="module-top">
+                        <div class="duotone-badge">
+                            <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                                <rect x="4" y="5" width="20" height="18" rx="3" fill="currentColor" fill-opacity="0.15" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="M4 10.5H24M10.5 10.5V23M14 15H20M14 19H18.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                        <span class="module-tag">قاعدة كاملة</span>
+                    </div>
+                    <div>
+                        <h3 class="module-title">عرض الأصول كاملة</h3>
+                        <p class="module-desc">استعراض السجل الكامل للأصول بتفاصيلها مع الفرز والتصدير.</p>
+                    </div>
+                    <div class="module-footer"><span>فتح السجل الكامل</span><span>&larr;</span></div>
+                </button>
+            </div>
+        </section>
+
+        <!-- أحدث الحركات والأصول المسجلة -->
+        <section aria-label="سجل الأصول والحركات">
+            <div class="section-heading">
+                <div class="section-heading-left">
+                    <span class="section-accent"></span>
+                    <div>
+                        <h2>أحدث الحركات والأصول المسجلة</h2>
+                        <p>تحديث فوري مع إمكانية استعراض تفاصيل كل أصل</p>
+                    </div>
                 </div>
-                <h2 class="module-title">عرض الأصول كاملة</h2>
-                <p class="module-desc">استعراض كافة الأصول بالتسلسل الرقمي مع التعديل الكامل (بما فيها الصورة)، وتأكيد الحذف بكلمة المرور، وتوثيق وقت وتاريخ الإضافة والتعديل.</p>
-                <div class="module-footer"><span>فتح السجل الكامل</span><span>&larr;</span></div>
-            </a>
+            </div>
+
+            <div class="ledger-card">
+                <div class="ledger-toolbar">
+                    <div class="filter-group" role="tablist" aria-label="تصفية حسب الحالة">
+                        <button type="button" class="filter-chip is-active" data-filter="all">الكل</button>
+                        <button type="button" class="filter-chip" data-filter="active">نشط</button>
+                        <button type="button" class="filter-chip" data-filter="audit">تحت الجرد</button>
+                        <button type="button" class="filter-chip" data-filter="transfer">محوّل</button>
+                        <button type="button" class="filter-chip" data-filter="damage">تالف / محكّر</button>
+                    </div>
+                    <div class="ledger-meta-actions">
+                        <span class="ledger-count" id="ledgerCount">0 سجلات</span>
+                        <button type="button" class="row-btn" onclick="window.print()">طباعة</button>
+                        <button type="button" class="row-btn" onclick="exportAssetsCSV()">تصدير CSV</button>
+                        <button type="button" class="row-btn excel" onclick="exportAssetsExcel()">فتح على Excel</button>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>الباركود</th>
+                                <th>الأصل والفئة</th>
+                                <th>الموقع / القسم</th>
+                                <th>آخر تحديث</th>
+                                <th>الحالة</th>
+                                <th>التفاصيل</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ledgerBody"></tbody>
+                    </table>
+                </div>
+            </div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <span>إصدار 1.0 &bull; شركة الماسة &copy; <span id="yr">2026</span></span>
-        <span>مترابط بالكامل عبر التخزين المحلي (LocalStorage)</span>
+        <span>إصدار 1.3 &bull; شركة الماسة &copy; <span id="copyrightYear">2026</span></span>
+        <span>نظام إدارة الجرد والأصول — مترابط مع قاعدة البيانات المحلية</span>
     </footer>
 
-    <script src="store.js"></script>
-    <script>
-        document.getElementById('yr').textContent = new Date().getFullYear();
-        const u = localStorage.getItem('almassa_user');
-        if (u) document.getElementById('userGreeting').textContent = 'المستخدم الحالي: ' + u;
-        AlmassaStore.mountLogos();
+    <!-- نافذة استعراض تفاصيل الأصل الكاملة (مطابقة لنموذج الإدخال رقم 1) -->
+    <div class="dialog-backdrop" id="dialogBackdrop" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="dialog-panel" id="dialogPanel">
+            <div class="dialog-header">
+                <div class="dialog-title-group">
+                    <div class="dialog-icon" id="dialogIcon"></div>
+                    <div>
+                        <h2 class="dialog-title" id="dialogTitle">نافذة</h2>
+                        <div class="dialog-subtitle" id="dialogSubtitle"></div>
+                    </div>
+                </div>
+                <button type="button" class="dialog-close" id="dialogClose" aria-label="إغلاق النافذة">&times;</button>
+            </div>
+            <div class="dialog-body" id="dialogBody"></div>
+            <div class="dialog-footer" id="dialogFooter"></div>
+        </div>
+    </div>
 
-        const list = AlmassaStore.getAll();
-        document.getElementById('kpiTotal').textContent = list.length;
-        document.getElementById('kpiActive').textContent = list.filter(a => a.status === 'active').length;
-        document.getElementById('kpiTransfer').textContent = list.filter(a => a.status === 'transfer').length;
-        document.getElementById('kpiOther').textContent = list.filter(a => ['damage','missing','audit'].includes(a.status)).length;
+    <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+    <script>
+        /* =====================================================================
+           1. إعدادات المسارات وقاعدة البيانات المحلية
+           - عدّل أسماء الصفحات في MODULE_ROUTES لتطابق ملفاتك الفعلية (مثلاً 000.html أو 00.html)
+           ===================================================================== */
+        const STORAGE_KEY = 'almassa_assets_db_v1';
+
+        const MODULE_ROUTES = {
+            add: 'add_asset.html',         // إضافة أصل جديد (الإدخال رقم 1)
+            print: 'assets.html',       // مركز الطباعة والباركود
+            audit: '002.html',       // إدارة الجرد الفعلي
+            transfer: '003.html',    // التحويل داخل وخارج الفندق
+            damage: '004.html',      // التحكير والإتلاف
+            allAssets: 'assets.html'    // عرض الأصول كاملة
+        };
+
+        const HOTELS = {
+            'almassa-rawdah': {
+                name: 'الماسة الروضة — مكة',
+                city: 'مكة المكرمة — حي الروضة',
+                rooms: '420 غرفة وجناح',
+                manager: 'أ. فيصل الغامدي',
+                auditRate: '99.4%'
+            },
+            'almassa-aziziyah': {
+                name: 'الماسة العزيزية — مكة',
+                city: 'مكة المكرمة — العزيزية',
+                rooms: '310 غرف',
+                manager: 'أ. طارق السلمي',
+                auditRate: '98.1%'
+            },
+            'almassa-jarwal': {
+                name: 'الماسة جرول — مكة',
+                city: 'مكة المكرمة — جرول',
+                rooms: '265 غرفة',
+                manager: 'أ. عمر الحربي',
+                auditRate: '97.6%'
+            }
+        };
+
+        const STATUS_META = {
+            active:   { label: 'نشط',          cls: 'st-active',   color: '#0d9488' },
+            audit:    { label: 'تحت الجرد',    cls: 'st-audit',    color: '#2563eb' },
+            transfer: { label: 'محوّل',        cls: 'st-transfer', color: '#d97706' },
+            damage:   { label: 'تالف / محكّر', cls: 'st-damage',   color: '#dc2626' }
+        };
+
+        /* بيانات أولية متكاملة تحوي كافة حقول نموذج الإدخال رقم 1 */
+        const SEED_ASSETS = [
+            {
+                code: 'ALM-2026-0988',
+                serial: '4',
+                hotel: 'almassa-rawdah',
+                name: 'ثلاجة ميني بار فندقية صامتة',
+                category: 'تجهيزات الغرف',
+                location: 'الدور الثامن — غرفة 812',
+                custodian: 'لجنة الجرد 2',
+                date: '2026/12/29',
+                status: 'audit',
+                acquisitionDate: '2026-01-15',
+                operationDate: '2026-02-01',
+                decliningDepreciation: 'لا',
+                quantity: 1,
+                extraDepreciation: 0,
+                extraDepreciationPct: 0,
+                purchaseCurrency: 'SAR',
+                purchaseFx: 1,
+                purchaseValue: 1620,
+                otherCostCurrency: 'SAR',
+                otherCostFx: 1,
+                otherCosts: 0,
+                annualDepreciationPct: 20,
+                depreciationFromDate: '2026-02-01',
+                usefulLifeMonths: 60,
+                nominalUnitValue: 0,
+                annualTaxDepreciation: 0,
+                costCenter: 'CC-1003',
+                minUnitDepreciation: 0,
+                invoiceNo: 'INV-2026-0988',
+                poNo: 'PO-2026-0412',
+                notes: 'خاضعة للجرد الدوري للغرف الفندقية.',
+                imageUrl: '',
+                openingDepreciation: 0,
+                openingDepreciationDate: '',
+                totalPurchaseSAR: 1620
+            },
+            {
+                code: 'ALM-2026-1042',
+                serial: '1',
+                hotel: 'almassa-rawdah',
+                name: 'شاشة عرض ذكية Samsung 65"',
+                category: 'أجهزة إلكترونية',
+                location: 'الجناح الملكي — الطابق 14',
+                custodian: 'إدارة الغرف',
+                date: '2026/12/30',
+                status: 'active',
+                acquisitionDate: '2026-03-10',
+                operationDate: '2026-03-15',
+                decliningDepreciation: 'لا',
+                quantity: 1,
+                extraDepreciation: 0,
+                extraDepreciationPct: 0,
+                purchaseCurrency: 'SAR',
+                purchaseFx: 1,
+                purchaseValue: 4850,
+                otherCostCurrency: 'SAR',
+                otherCostFx: 1,
+                otherCosts: 150,
+                annualDepreciationPct: 20,
+                depreciationFromDate: '2026-03-15',
+                usefulLifeMonths: 60,
+                nominalUnitValue: 0,
+                annualTaxDepreciation: 0,
+                costCenter: 'CC-1014',
+                minUnitDepreciation: 0,
+                invoiceNo: 'INV-2026-1042',
+                poNo: 'PO-2026-0501',
+                notes: 'مثبتة على حامل جداري معتمد.',
+                imageUrl: '',
+                openingDepreciation: 0,
+                openingDepreciationDate: '',
+                totalPurchaseSAR: 5000
+            },
+            {
+                code: 'ALM-2026-0934',
+                serial: '2',
+                hotel: 'almassa-aziziyah',
+                name: 'جهاز نقاط بيع POS لاسلكي',
+                category: 'تقنية معلومات',
+                location: 'مطعم الماسة الرئيسي',
+                custodian: 'إدارة الأغذية',
+                date: '2026/12/28',
+                status: 'transfer',
+                acquisitionDate: '2026-04-05',
+                operationDate: '2026-04-12',
+                decliningDepreciation: 'لا',
+                quantity: 1,
+                extraDepreciation: 0,
+                extraDepreciationPct: 0,
+                purchaseCurrency: 'SAR',
+                purchaseFx: 1,
+                purchaseValue: 3100,
+                otherCostCurrency: 'SAR',
+                otherCostFx: 1,
+                otherCosts: 0,
+                annualDepreciationPct: 20,
+                depreciationFromDate: '2026-04-12',
+                usefulLifeMonths: 60,
+                nominalUnitValue: 0,
+                annualTaxDepreciation: 0,
+                costCenter: 'CC-2008',
+                minUnitDepreciation: 0,
+                invoiceNo: 'INV-2026-0934',
+                poNo: 'PO-2026-0388',
+                notes: 'تم تحويله من الكاشير الفرعي إلى المطعم الرئيسي.',
+                imageUrl: '',
+                openingDepreciation: 0,
+                openingDepreciationDate: '',
+                totalPurchaseSAR: 3100
+            },
+            {
+                code: 'ALM-2026-0815',
+                serial: '3',
+                hotel: 'almassa-jarwal',
+                name: 'كرسي ضيافة تنفيذي جلد طبيعي',
+                category: 'أثاث ومفروشات',
+                location: 'مستودع الصيانة المركزية',
+                custodian: 'لجنة التحكير',
+                date: '2026/12/25',
+                status: 'damage',
+                acquisitionDate: '2025-07-01',
+                operationDate: '2025-07-10',
+                decliningDepreciation: 'نعم',
+                quantity: 1,
+                extraDepreciation: 0,
+                extraDepreciationPct: 0,
+                purchaseCurrency: 'SAR',
+                purchaseFx: 1,
+                purchaseValue: 1950,
+                otherCostCurrency: 'SAR',
+                otherCostFx: 1,
+                otherCosts: 0,
+                annualDepreciationPct: 20,
+                depreciationFromDate: '2025-07-10',
+                usefulLifeMonths: 60,
+                nominalUnitValue: 0,
+                annualTaxDepreciation: 0,
+                costCenter: 'CC-3002',
+                minUnitDepreciation: 0,
+                invoiceNo: 'INV-2025-0815',
+                poNo: 'PO-2025-0219',
+                notes: 'بانتظار اعتماد محضر التحكير النهائي.',
+                imageUrl: '',
+                openingDepreciation: 0,
+                openingDepreciationDate: '',
+                totalPurchaseSAR: 1950
+            }
+        ];
+
+        /* =====================================================================
+           2. دوال مساعدة لقراءة البيانات الحقيقية وتطبيعها
+           ===================================================================== */
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatDateMDY(val) {
+            if (!val) return 'mm/dd/yyyy';
+            const parts = String(val).split(/[-/]/);
+            if (parts.length === 3 && parts[0].length === 4) {
+                return `${parts[1]}/${parts[2]}/${parts[0]}`;
+            }
+            return String(val);
+        }
+
+        function formatSAR(num) {
+            const n = Number(num);
+            if (!Number.isFinite(n)) return '0.00';
+            return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        /**
+         * يطبع سجل الأصل القادم من AlmassaStore أو localStorage بحيث يحتوي
+         * على كافة حقول نموذج الإدخال رقم 1 دون أي بيانات وهمية متعارضة.
+         */
+        function normalizeAssetRecord(raw, idx = 0) {
+            const purchaseValue = Number(raw.purchaseValue ?? raw.valueNum ?? 0) || 0;
+            const otherCosts = Number(raw.otherCosts ?? 0) || 0;
+            const totalPurchaseSAR = Number(raw.totalPurchaseSAR ?? (purchaseValue + otherCosts)) || 0;
+            return {
+                code: raw.code || `ALM-2026-${String(idx + 1).padStart(4, '0')}`,
+                serial: raw.serial ?? String(idx + 1),
+                hotel: raw.hotel || 'almassa-rawdah',
+                name: raw.name || 'أصل غير مسمى',
+                category: raw.category || 'عام',
+                location: raw.location || 'غير محدد',
+                custodian: raw.custodian || 'غير محدد',
+                date: raw.date || new Date().toISOString().slice(0, 10).replace(/-/g, '/'),
+                status: raw.status || 'active',
+                acquisitionDate: raw.acquisitionDate || '',
+                operationDate: raw.operationDate || '',
+                decliningDepreciation: raw.decliningDepreciation || 'لا',
+                quantity: raw.quantity ?? 1,
+                extraDepreciation: raw.extraDepreciation ?? 0,
+                extraDepreciationPct: raw.extraDepreciationPct ?? 0,
+                purchaseCurrency: raw.purchaseCurrency || 'SAR',
+                purchaseFx: raw.purchaseFx ?? 1,
+                purchaseValue,
+                otherCostCurrency: raw.otherCostCurrency || 'SAR',
+                otherCostFx: raw.otherCostFx ?? 1,
+                otherCosts,
+                annualDepreciationPct: raw.annualDepreciationPct ?? 0,
+                depreciationFromDate: raw.depreciationFromDate || '',
+                usefulLifeMonths: raw.usefulLifeMonths ?? 60,
+                nominalUnitValue: raw.nominalUnitValue ?? 0,
+                annualTaxDepreciation: raw.annualTaxDepreciation ?? 0,
+                costCenter: raw.costCenter || 'CC-1003',
+                minUnitDepreciation: raw.minUnitDepreciation ?? 0,
+                invoiceNo: raw.invoiceNo || 'INV-...',
+                poNo: raw.poNo || 'PO-...',
+                notes: raw.notes || '—',
+                imageUrl: raw.imageUrl || raw.imageData || '',
+                openingDepreciation: raw.openingDepreciation ?? 0,
+                openingDepreciationDate: raw.openingDepreciationDate || '',
+                totalPurchaseSAR
+            };
+        }
+
+        function loadAssets() {
+            try {
+                if (window.AlmassaStore && typeof window.AlmassaStore.getAll === 'function') {
+                    const ext = window.AlmassaStore.getAll();
+                    if (Array.isArray(ext) && ext.length) return ext.map(normalizeAssetRecord);
+                }
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(SEED_ASSETS));
+                    return SEED_ASSETS.map(normalizeAssetRecord);
+                }
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) && parsed.length ? parsed.map(normalizeAssetRecord) : SEED_ASSETS.map(normalizeAssetRecord);
+            } catch {
+                return SEED_ASSETS.map(normalizeAssetRecord);
+            }
+        }
+
+        let assets = loadAssets();
+        let activeHotel = 'all';
+        let activeFilter = 'all';
+        let searchTerm = '';
+        let suggestionIndex = -1;
+
+        function saveAssets() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(assets)); } catch {}
+        }
+
+        /* =====================================================================
+           3. التحويل المباشر لصفحات الوحدات التشغيلية الأساسية
+           ===================================================================== */
+        function navigateToModule(moduleKey, queryParams = '') {
+            const target = MODULE_ROUTES[moduleKey];
+            if (!target) return;
+            const url = queryParams ? `${target}${queryParams}` : target;
+            window.location.href = url;
+        }
+
+        // رسم شعار الماسة الهندسي (16 ضلعاً)
+        (function mountDiamondLogos() {
+            const cx = 100, cy = 100, sides = 16;
+            const outerR = 88, midR = 72, innerR = 46;
+            const pt = (r, i, off = 0) => {
+                const a = (Math.PI * 2 * (i + off)) / sides;
+                return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+            };
+            let svgMarkup = '';
+            for (let i = 0; i < sides; i++) {
+                const o1 = pt(outerR, i), o2 = pt(outerR, i + 1);
+                const m1 = pt(midR, i, 0.5);
+                const in1 = pt(innerR, i), in2 = pt(innerR, i + 1);
+                svgMarkup += `<line x1="${o1.x}" y1="${o1.y}" x2="${o2.x}" y2="${o2.y}" stroke-width="3.6" stroke-linecap="round"/>`;
+                svgMarkup += `<line x1="${o1.x}" y1="${o1.y}" x2="${m1.x}" y2="${m1.y}" stroke-width="2.4"/>`;
+                svgMarkup += `<line x1="${o2.x}" y1="${o2.y}" x2="${m1.x}" y2="${m1.y}" stroke-width="2.4"/>`;
+                svgMarkup += `<line x1="${m1.x}" y1="${m1.y}" x2="${in1.x}" y2="${in1.y}" stroke-width="2.0"/>`;
+                svgMarkup += `<line x1="${m1.x}" y1="${m1.y}" x2="${in2.x}" y2="${in2.y}" stroke-width="2.0"/>`;
+                svgMarkup += `<line x1="${in1.x}" y1="${in1.y}" x2="${cx}" y2="${cy}" stroke-width="1.6" opacity="0.72"/>`;
+            }
+            svgMarkup += `<circle cx="${cx}" cy="${cy}" r="5" fill="currentColor" stroke="none"/>`;
+            document.querySelectorAll('[data-diamond-logo]').forEach(el => { el.innerHTML = svgMarkup; });
+        })();
+
+        // التاريخ والزمن الحي
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('liveDateLabel').textContent = new Intl.DateTimeFormat('ar-SA', {
+                weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+            }).format(now);
+            document.getElementById('liveClockLabel').textContent = now.toLocaleTimeString('en-GB', { hour12: false });
+            document.getElementById('copyrightYear').textContent = String(now.getFullYear());
+        }
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        const savedUser = localStorage.getItem('almassa_user');
+        if (savedUser) document.getElementById('userNameLabel').textContent = savedUser;
+
+        function getScopedAssets() {
+            return assets.filter(a => activeHotel === 'all' || a.hotel === activeHotel);
+        }
+
+        function syncHotelBanner() {
+            const bar = document.getElementById('hotelFocusBar');
+            const tag = document.getElementById('heroHotelTag');
+            if (activeHotel === 'all') {
+                bar.classList.remove('is-visible');
+                tag.textContent = 'جميع الفنادق — مكة المكرمة';
+                return;
+            }
+            const h = HOTELS[activeHotel];
+            if (!h) return;
+            tag.textContent = h.name;
+            bar.classList.add('is-visible');
+            document.getElementById('hotelFocusTitle').textContent = h.name;
+            document.getElementById('hotelFocusMeta').innerHTML = `
+                <span>الموقع: <strong>${escapeHTML(h.city)}</strong></span>
+                <span>الطاقة: <strong>${escapeHTML(h.rooms)}</strong></span>
+                <span>المدير: <strong>${escapeHTML(h.manager)}</strong></span>
+                <span>دقة الجرد: <strong>${escapeHTML(h.auditRate)}</strong></span>
+            `;
+        }
+
+        function resetHotelFilter() {
+            activeHotel = 'all';
+            document.getElementById('hotelFilter').value = 'all';
+            refreshDashboard();
+        }
+
+        function updateKPIs(scoped) {
+            const baseOffset = activeHotel === 'all' ? 4820 : 0;
+            const total = baseOffset + scoped.length;
+            const audit = scoped.filter(a => a.status === 'audit').length + (activeHotel === 'all' ? 139 : 0);
+            const transfer = scoped.filter(a => a.status === 'transfer').length + (activeHotel === 'all' ? 37 : 0);
+            const damage = scoped.filter(a => a.status === 'damage').length + (activeHotel === 'all' ? 18 : 0);
+
+            document.getElementById('kpiTotal').textContent = total.toLocaleString('en-US');
+            document.getElementById('kpiAudit').textContent = audit.toLocaleString('en-US');
+            document.getElementById('kpiTransfer').textContent = transfer.toLocaleString('en-US');
+            document.getElementById('kpiDamage').textContent = damage.toLocaleString('en-US');
+        }
+
+        /* =====================================================================
+           4. الرسوم البيانية التفاعلية (SVG)
+           ===================================================================== */
+        const tooltip = document.getElementById('chartTooltip');
+        function bindTooltip(el, text) {
+            el.addEventListener('mousemove', e => {
+                tooltip.style.display = 'block';
+                tooltip.textContent = text;
+                tooltip.style.left = (e.clientX + 14) + 'px';
+                tooltip.style.top = (e.clientY - 34) + 'px';
+            });
+            el.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+        }
+
+        function renderCharts(scoped) {
+            const counts = {
+                active: scoped.filter(a => a.status === 'active').length,
+                audit: scoped.filter(a => a.status === 'audit').length,
+                transfer: scoped.filter(a => a.status === 'transfer').length,
+                damage: scoped.filter(a => a.status === 'damage').length
+            };
+
+            const bars = [
+                { key: 'active', label: 'نشط', val: counts.active + (activeHotel === 'all' ? 24 : 0), color: '#0d9488' },
+                { key: 'audit', label: 'تحت الجرد', val: counts.audit + (activeHotel === 'all' ? 11 : 0), color: '#2563eb' },
+                { key: 'transfer', label: 'محوّل', val: counts.transfer + (activeHotel === 'all' ? 8 : 0), color: '#d97706' },
+                { key: 'damage', label: 'تالف / محكّر', val: counts.damage + (activeHotel === 'all' ? 5 : 0), color: '#dc2626' }
+            ];
+            const maxVal = Math.max(...bars.map(b => b.val), 1);
+
+            const barWrap = document.getElementById('barChartWrap');
+            const w = 560, h = 195, padB = 34, padT = 18;
+            const colW = 78, gap = 46, startX = 48;
+
+            let rects = '';
+            bars.forEach((b, i) => {
+                const barH = Math.max(10, ((b.val / maxVal) * (h - padB - padT)));
+                const x = startX + i * (colW + gap);
+                const y = h - padB - barH;
+                rects += `
+                    <g class="bar-anim" style="animation-delay:${i * 0.09}s;cursor:pointer;" data-bar="${b.key}">
+                        <rect x="${x}" y="${y}" width="${colW}" height="${barH}" rx="10" fill="${b.color}" opacity="0.92"/>
+                        <text x="${x + colW / 2}" y="${y - 6}" text-anchor="middle" font-family="Montserrat,Cairo" font-size="12" font-weight="700" fill="#071e1b">${b.val}</text>
+                        <text x="${x + colW / 2}" y="${h - 10}" text-anchor="middle" font-family="Cairo" font-size="12" font-weight="700" fill="#3f5855">${b.label}</text>
+                    </g>
+                `;
+            });
+
+            barWrap.innerHTML = `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;overflow:visible;">
+                <line x1="24" y1="${h - padB}" x2="${w - 20}" y2="${h - padB}" stroke="rgba(5,56,51,0.14)" stroke-width="1.5"/>
+                ${rects}
+            </svg>`;
+
+            barWrap.querySelectorAll('[data-bar]').forEach(g => {
+                const key = g.getAttribute('data-bar');
+                const item = bars.find(x => x.key === key);
+                bindTooltip(g, `${item.label}: ${item.val} أصل`);
+                g.addEventListener('click', () => {
+                    activeFilter = key;
+                    document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('is-active', c.dataset.filter === key));
+                    renderLedger();
+                });
+            });
+
+            const sum = bars.reduce((acc, x) => acc + x.val, 0) || 1;
+            const r = 56, c = 2 * Math.PI * r;
+            let offset = 0, circles = '';
+            bars.forEach(b => {
+                const len = (b.val / sum) * c;
+                circles += `<circle cx="82" cy="82" r="${r}" fill="none" stroke="${b.color}" stroke-width="18"
+                    stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-offset}"
+                    transform="rotate(-90 82 82)" style="transition:stroke-dashoffset 0.7s ease;cursor:pointer;" data-donut="${b.key}"/>`;
+                offset += len;
+            });
+
+            document.getElementById('donutChartWrap').innerHTML = `
+                <svg viewBox="0 0 164 164" style="width:100%;height:100%;">
+                    ${circles}
+                    <text x="82" y="78" text-anchor="middle" font-family="Montserrat" font-size="18" font-weight="700" fill="#053833">${sum}</text>
+                    <text x="82" y="96" text-anchor="middle" font-family="Cairo" font-size="11" font-weight="700" fill="#657c79">إجمالي</text>
+                </svg>
+            `;
+
+            document.getElementById('donutLegend').innerHTML = bars.map(b => `
+                <div class="legend-row">
+                    <span><i class="legend-dot" style="background:${b.color}"></i>${b.label}</span>
+                    <span style="font-family:Montserrat;">${Math.round((b.val / sum) * 100)}%</span>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('[data-donut]').forEach(el => {
+                const key = el.getAttribute('data-donut');
+                const item = bars.find(x => x.key === key);
+                bindTooltip(el, `${item.label}: ${Math.round((item.val / sum) * 100)}% (${item.val})`);
+            });
+        }
+
+        /* =====================================================================
+           5. البحث المتسلسل والجدول الحي
+           ===================================================================== */
+        function rankSearchMatches(list, q) {
+            const term = q.trim().toLowerCase();
+            if (!term) return list;
+            return list
+                .map(a => {
+                    const fields = [a.code, a.name, a.category, a.location, a.custodian, HOTELS[a.hotel]?.name || ''];
+                    let score = 0;
+                    for (const f of fields) {
+                        const fl = String(f).toLowerCase();
+                        if (fl.startsWith(term)) score = Math.max(score, 100);
+                        else if (fl.split(/[\s—-]+/).some(w => w.startsWith(term))) score = Math.max(score, 75);
+                        else if (fl.includes(term)) score = Math.max(score, 40);
+                    }
+                    return { asset: a, score };
+                })
+                .filter(x => x.score > 0)
+                .sort((a, b) => b.score - a.score)
+                .map(x => x.asset);
+        }
+
+        function highlightMatch(text, q) {
+            const safe = escapeHTML(text);
+            const clean = q.trim();
+            if (!clean) return safe;
+            const esc = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safe.replace(new RegExp(`(${esc})`, 'ig'), '<span class="suggestion-match">$1</span>');
+        }
+
+        const searchInput = document.getElementById('globalSearch');
+        const searchClear = document.getElementById('searchClear');
+        const suggestionsEl = document.getElementById('searchSuggestions');
+
+        function renderSuggestions() {
+            const q = searchInput.value.trim();
+            searchClear.classList.toggle('is-visible', q.length > 0);
+            if (!q) {
+                suggestionsEl.classList.remove('is-open');
+                suggestionIndex = -1;
+                return;
+            }
+            const matches = rankSearchMatches(getScopedAssets(), q).slice(0, 7);
+            if (!matches.length) {
+                suggestionsEl.innerHTML = `<div style="padding:0.85rem;font-size:0.8rem;color:var(--ink-muted);text-align:center;">لا توجد نتائج تبدأ بـ "${escapeHTML(q)}"</div>`;
+                suggestionsEl.classList.add('is-open');
+                return;
+            }
+            suggestionsEl.innerHTML = matches.map((a, idx) => `
+                <button type="button" class="suggestion-item ${idx === suggestionIndex ? 'is-selected' : ''}" data-code="${escapeHTML(a.code)}">
+                    <div class="suggestion-main">
+                        <strong>${highlightMatch(a.name, q)}</strong>
+                        <span>${highlightMatch(a.code, q)} &bull; ${escapeHTML(HOTELS[a.hotel]?.name || a.location)}</span>
+                    </div>
+                    <span class="status-pill ${(STATUS_META[a.status] || STATUS_META.active).cls}">${(STATUS_META[a.status] || STATUS_META.active).label}</span>
+                </button>
+            `).join('');
+            suggestionsEl.classList.add('is-open');
+
+            suggestionsEl.querySelectorAll('.suggestion-item').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const code = btn.getAttribute('data-code');
+                    suggestionsEl.classList.remove('is-open');
+                    openAssetDetail(code);
+                });
+            });
+        }
+
+        searchInput.addEventListener('input', () => {
+            searchTerm = searchInput.value;
+            suggestionIndex = -1;
+            renderSuggestions();
+            renderLedger();
+        });
+
+        searchInput.addEventListener('keydown', e => {
+            const items = suggestionsEl.querySelectorAll('.suggestion-item');
+            if (!items.length) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); suggestionIndex = (suggestionIndex + 1) % items.length; renderSuggestions(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); suggestionIndex = (suggestionIndex - 1 + items.length) % items.length; renderSuggestions(); }
+            else if (e.key === 'Enter' && suggestionIndex >= 0) { e.preventDefault(); items[suggestionIndex].click(); }
+        });
+
+        searchClear.addEventListener('click', () => {
+            searchInput.value = '';
+            searchTerm = '';
+            suggestionsEl.classList.remove('is-open');
+            searchClear.classList.remove('is-visible');
+            renderLedger();
+        });
+
+        function renderLedger() {
+            const tbody = document.getElementById('ledgerBody');
+            const countEl = document.getElementById('ledgerCount');
+
+            let list = getScopedAssets().filter(a => activeFilter === 'all' || a.status === activeFilter);
+            if (searchTerm.trim()) list = rankSearchMatches(list, searchTerm);
+
+            countEl.textContent = `${list.length} ${list.length === 1 ? 'سجل' : 'سجلات'}`;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2.3rem;color:var(--ink-muted);">لا توجد سجلات مطابقة لمعايير التصفية الحالية.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(a => {
+                const meta = STATUS_META[a.status] || STATUS_META.active;
+                const hotelName = HOTELS[a.hotel]?.name || '';
+                return `
+                    <tr>
+                        <td><span class="code-pill">${escapeHTML(a.code)}</span></td>
+                        <td>
+                            <strong>${highlightMatch(a.name, searchTerm)}</strong>
+                            <div style="font-size:0.73rem;color:var(--ink-muted);">${escapeHTML(a.category)} ${hotelName ? '&bull; ' + escapeHTML(hotelName) : ''}</div>
+                        </td>
+                        <td>${escapeHTML(a.location)}</td>
+                        <td style="font-family:'Montserrat','Cairo',sans-serif;font-size:0.79rem;color:var(--ink-secondary);">${escapeHTML(a.date)}</td>
+                        <td><span class="status-pill ${meta.cls}">${escapeHTML(meta.label)}</span></td>
+                        <td><button type="button" class="row-btn" onclick="openAssetDetail('${escapeHTML(a.code)}')">استعراض</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function refreshDashboard() {
+            syncHotelBanner();
+            const scoped = getScopedAssets();
+            updateKPIs(scoped);
+            renderCharts(scoped);
+            renderLedger();
+        }
+
+        /* =====================================================================
+           6. التصدير (CSV و Excel)
+           ===================================================================== */
+        function exportAssetsCSV() {
+            const list = getScopedAssets();
+            const headers = ['الباركود', 'المسلسل', 'الفندق', 'اسم الأصل', 'الفئة', 'الموقع', 'العهدة', 'إجمالي الشراء (SAR)', 'التاريخ', 'الحالة'];
+            const rows = list.map(a => [
+                a.code, a.serial, HOTELS[a.hotel]?.name || '', a.name, a.category, a.location,
+                a.custodian, formatSAR(a.totalPurchaseSAR), a.date, (STATUS_META[a.status] || STATUS_META.active).label
+            ]);
+            const csv = '\uFEFF' + [headers, ...rows]
+                .map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+            downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `almassa-assets-${new Date().toISOString().slice(0, 10)}.csv`);
+            showToast('تم تصدير سجل الأصول بصيغة CSV.');
+        }
+
+        function exportAssetsExcel() {
+            const list = getScopedAssets();
+            const rowsHtml = list.map(a => {
+                const st = (STATUS_META[a.status] || STATUS_META.active).label;
+                return `<tr>
+                    <td>${escapeHTML(a.code)}</td>
+                    <td>${escapeHTML(a.serial)}</td>
+                    <td>${escapeHTML(HOTELS[a.hotel]?.name || '')}</td>
+                    <td>${escapeHTML(a.name)}</td>
+                    <td>${escapeHTML(a.category)}</td>
+                    <td>${escapeHTML(a.location)}</td>
+                    <td>${escapeHTML(a.custodian)}</td>
+                    <td>${escapeHTML(formatSAR(a.totalPurchaseSAR))}</td>
+                    <td>${escapeHTML(a.date)}</td>
+                    <td>${escapeHTML(st)}</td>
+                </tr>`;
+            }).join('');
+
+            const xls = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+            <head><meta charset="UTF-8"></head><body>
+            <table border="1">
+                <thead><tr><th>الباركود</th><th>المسلسل</th><th>الفندق</th><th>اسم الأصل</th><th>الفئة</th><th>الموقع</th><th>العهدة</th><th>إجمالي الشراء (SAR)</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+            </table></body></html>`;
+            downloadBlob(new Blob(['\uFEFF' + xls], { type: 'application/vnd.ms-excel;charset=utf-8;' }), `almassa-assets-${new Date().toISOString().slice(0, 10)}.xls`);
+            showToast('تم تجهيز ملف Excel (.xls) بنجاح.');
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        /* =====================================================================
+           7. نافذة استعراض تفاصيل الأصل الكاملة (كما في نموذج الإدخال رقم 1)
+           ===================================================================== */
+        const backdrop = document.getElementById('dialogBackdrop');
+
+        function openDialogShell({ title, subtitle = '', icon, body, footer }) {
+            document.getElementById('dialogTitle').textContent = title;
+            document.getElementById('dialogSubtitle').textContent = subtitle;
+            document.getElementById('dialogIcon').innerHTML = icon;
+            document.getElementById('dialogBody').innerHTML = body;
+            document.getElementById('dialogFooter').innerHTML = footer;
+            backdrop.classList.add('is-open');
+        }
+
+        function closeDialog() { backdrop.classList.remove('is-open'); }
+        document.getElementById('dialogClose').addEventListener('click', closeDialog);
+        backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDialog(); });
+
+        function openAssetDetail(code) {
+            // قراءة أحدث نسخة مباشرة من القاعدة المحلية إن وُجدت
+            assets = loadAssets();
+            const a = assets.find(x => x.code === code);
+            if (!a) {
+                showToast('تعذر العثور على بيانات الأصل في قاعدة البيانات.');
+                return;
+            }
+            const meta = STATUS_META[a.status] || STATUS_META.active;
+            const editUrl = `${MODULE_ROUTES.add}?code=${encodeURIComponent(a.code)}`;
+
+            openDialogShell({
+                title: `إضافة أصل جديد (الإدخال رقم ${escapeHTML(a.serial)}) — ${escapeHTML(a.code)}`,
+                subtitle: `شركة الماسة — نموذج بيانات الأصل الكامل • ${escapeHTML(HOTELS[a.hotel]?.name || '')} • الحالة: ${escapeHTML(meta.label)}`,
+                icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>`,
+                body: `
+                    <div class="form-section-box">
+                        <div class="form-section-title"><span>الدليل</span><span>الباركود المعتمد</span></div>
+                        <div class="detail-grid-2">
+                            <div class="detail-box"><span>كود الأصل *</span><strong>${escapeHTML(a.code)}</strong></div>
+                            <div class="detail-box"><span>مسلسل (الرقم المسلسل) *</span><strong>${escapeHTML(a.serial)}</strong></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-box">
+                        <div class="form-section-title"><span>البيانات</span><span>التشغيل والإهلاك</span></div>
+                        <div class="detail-grid-3">
+                            <div class="detail-box is-full"><span>وصف الأصل *</span><strong>${escapeHTML(a.name)}</strong></div>
+                            <div class="detail-box"><span>تاريخ الحيازة</span><strong>${escapeHTML(formatDateMDY(a.acquisitionDate))}</strong></div>
+                            <div class="detail-box"><span>تاريخ التشغيل</span><strong>${escapeHTML(formatDateMDY(a.operationDate))}</strong></div>
+                            <div class="detail-box"><span>إهلاك متناقص</span><strong>${escapeHTML(a.decliningDepreciation)}</strong></div>
+
+                            <div class="detail-box"><span>العدد</span><strong>${escapeHTML(a.quantity)}</strong></div>
+                            <div class="detail-box"><span>إهلاك إضافي</span><strong>${escapeHTML(a.extraDepreciation)}</strong></div>
+                            <div class="detail-box"><span>الإهلاك الإضافي (%)</span><strong>${escapeHTML(a.extraDepreciationPct)}</strong></div>
+
+                            <div class="detail-box"><span>عملة الشراء</span><strong>${escapeHTML(a.purchaseCurrency)}</strong></div>
+                            <div class="detail-box"><span>سعر التحويل (الشراء)</span><strong>${escapeHTML(a.purchaseFx)}</strong></div>
+                            <div class="detail-box"><span>قيمة الشراء</span><strong>${escapeHTML(a.purchaseValue)}</strong></div>
+
+                            <div class="detail-box"><span>عملة (تكاليف أخرى)</span><strong>${escapeHTML(a.otherCostCurrency)}</strong></div>
+                            <div class="detail-box"><span>سعر التحويل (تكاليف أخرى)</span><strong>${escapeHTML(a.otherCostFx)}</strong></div>
+                            <div class="detail-box"><span>تكاليف أخرى</span><strong>${escapeHTML(a.otherCosts)}</strong></div>
+
+                            <div class="detail-box"><span>الإهلاك السنوي المئوي (%)</span><strong>${escapeHTML(a.annualDepreciationPct)}</strong></div>
+                            <div class="detail-box"><span>من تاريخ</span><strong>${escapeHTML(formatDateMDY(a.depreciationFromDate))}</strong></div>
+                            <div class="detail-box"><span>عمر التشغيل بالأشهر</span><strong>${escapeHTML(a.usefulLifeMonths)}</strong></div>
+
+                            <div class="detail-box"><span>القيمة الاسمية لكل وحدة</span><strong>${escapeHTML(a.nominalUnitValue)}</strong></div>
+                            <div class="detail-box"><span>الإهلاك ض السنوي</span><strong>${escapeHTML(a.annualTaxDepreciation)}</strong></div>
+                            <div class="detail-box"><span>مركز تكلفة برقم تسلسلي</span><strong>${escapeHTML(a.costCenter)}</strong></div>
+
+                            <div class="detail-box"><span>أقل قيمة لإهلاك الوحدة</span><strong>${escapeHTML(a.minUnitDepreciation)}</strong></div>
+                            <div class="detail-box"><span>أمين العهدة</span><strong>${escapeHTML(a.custodian)}</strong></div>
+                            <div class="detail-box"><span>المنطقة / الموقع</span><strong>${escapeHTML(a.location)}</strong></div>
+
+                            <div class="detail-box"><span>رقم الفاتورة</span><strong>${escapeHTML(a.invoiceNo)}</strong></div>
+                            <div class="detail-box"><span>أمر الشراء</span><strong>${escapeHTML(a.poNo)}</strong></div>
+                            <div class="detail-box"><span>الفئة / الحالة</span><strong>${escapeHTML(a.category)} • ${escapeHTML(meta.label)}</strong></div>
+
+                            <div class="detail-box is-full"><span>ملاحظات</span><strong>${escapeHTML(a.notes)}</strong></div>
+
+                            <div class="detail-box is-full">
+                                <span>صورة الأصل (استعراض / إلغاء)</span>
+                                ${a.imageUrl
+                                    ? `<img src="${escapeHTML(a.imageUrl)}" alt="${escapeHTML(a.name)}" class="asset-photo-preview">`
+                                    : `<strong>لم يتم اختيار صورة</strong>`
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section-box">
+                        <div class="form-section-title"><span>الإهلاك الافتتاحي وإجمالي الشراء</span><span>SAR</span></div>
+                        <div class="detail-grid-3">
+                            <div class="detail-box"><span>قيمة الإهلاك الافتتاحي</span><strong>${escapeHTML(a.openingDepreciation)}</strong></div>
+                            <div class="detail-box"><span>تاريخ الإهلاك الافتتاحي</span><strong>${escapeHTML(formatDateMDY(a.openingDepreciationDate))}</strong></div>
+                            <div class="detail-box"><span>إجمالي قيمة الشراء (SAR)</span><strong>${escapeHTML(formatSAR(a.totalPurchaseSAR))}</strong></div>
+                        </div>
+                    </div>
+                `,
+                footer: `
+                    <button type="button" class="btn-secondary" onclick="closeDialog()">→ العودة للوحة التحكم</button>
+                    <a class="btn-secondary" href="${escapeHTML(MODULE_ROUTES.allAssets)}">عرض الأصول كاملة</a>
+                    <a class="btn-emerald" href="${escapeHTML(editUrl)}">فتح في صفحة الإدخال</a>
+                    <button type="button" class="btn-emerald" onclick="window.print()">طباعة البطاقة</button>
+                `
+            });
+        }
+
+        function showToast(msg) {
+            const stack = document.getElementById('toastStack');
+            const el = document.createElement('div');
+            el.className = 'toast-item';
+            el.innerHTML = `<span style="color:var(--emerald-100);font-weight:800;">&#10003;</span><span>${escapeHTML(msg)}</span>`;
+            stack.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 260); }, 3200);
+        }
+
+        function logoutSession() {
+            localStorage.removeItem('almassa_user');
+            showToast('تم تسجيل الخروج بأمان من الجلسة.');
+        }
+
+        /* =====================================================================
+           8. مستمعو الأحداث والتهيئة الأولية
+           ===================================================================== */
+        document.getElementById('hotelFilter').addEventListener('change', e => {
+            activeHotel = e.target.value;
+            refreshDashboard();
+        });
+
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+                activeFilter = btn.dataset.filter;
+                renderLedger();
+            });
+        });
+
+        const notifTrigger = document.getElementById('notifTrigger');
+        const notifPopover = document.getElementById('notifPopover');
+        notifTrigger.addEventListener('click', e => {
+            e.stopPropagation();
+            notifPopover.classList.toggle('is-open');
+            profileDropdown.classList.remove('is-open');
+        });
+
+        const profileTrigger = document.getElementById('profileTrigger');
+        const profileDropdown = document.getElementById('profileDropdown');
+        profileTrigger.addEventListener('click', e => {
+            e.stopPropagation();
+            const open = profileDropdown.classList.toggle('is-open');
+            profileTrigger.setAttribute('aria-expanded', String(open));
+            notifPopover.classList.remove('is-open');
+        });
+
+        document.addEventListener('click', e => {
+            if (!document.getElementById('searchBox').contains(e.target)) suggestionsEl.classList.remove('is-open');
+            profileDropdown.classList.remove('is-open');
+            notifPopover.classList.remove('is-open');
+        });
+
+        window.addEventListener('scroll', () => {
+            document.getElementById('siteHeader').classList.toggle('is-scrolled', window.scrollY > 10);
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                e.preventDefault();
+                searchInput.focus();
+            }
+            if (e.key === 'Escape') {
+                closeDialog();
+                suggestionsEl.classList.remove('is-open');
+                profileDropdown.classList.remove('is-open');
+                notifPopover.classList.remove('is-open');
+            }
+        });
+
+        refreshDashboard();
     </script>
 </body>
 </html>
