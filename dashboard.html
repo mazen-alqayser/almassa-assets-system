@@ -666,14 +666,197 @@
             .detail-grid-3, .detail-grid-2, .donut-legend { grid-template-columns: 1fr; }
             .profile-meta { display: none; }
         }
+
+        /* النافبار الجانبي - هوية الماسة */
+.almassa-sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 275px;
+    z-index: 60;
+    background: linear-gradient(180deg, #021a17 0%, #053833 65%, #084d46 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -10px 0 30px rgba(2, 26, 23, 0.25);
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+}
+.almassa-sidebar.is-open { transform: translateX(0); }
+
+.almassa-sidebar-head {
+    padding: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 800;
+}
+.almassa-sidebar-close {
+    width: 32px; height: 32px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: transparent; color: #fff; font-size: 1.2rem; cursor: pointer;
+}
+.almassa-sidebar-nav {
+    flex: 1; overflow-y: auto; padding: 0.75rem;
+    display: flex; flex-direction: column; gap: 0.3rem;
+}
+.almassa-nav-item {
+    width: 100%; border: none; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.06); color: #ffffff;
+    padding: 0.62rem 0.75rem; display: flex; align-items: center; gap: 0.6rem;
+    font-family: 'Cairo', sans-serif; font-size: 0.84rem; font-weight: 700;
+    text-align: right; cursor: pointer;
+}
+.almassa-nav-item:hover { background: rgba(255, 255, 255, 0.16); }
+.almassa-nav-num {
+    min-width: 24px; height: 24px; border-radius: 7px;
+    background: #ffffff; color: #053833;
+    font-family: 'Montserrat', sans-serif; font-size: 0.74rem; font-weight: 700;
+    display: grid; place-items: center;
+}
+.almassa-sidebar-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 55;
+    background: rgba(2, 26, 23, 0.48);
+}
+.almassa-sidebar-backdrop.is-open { display: block; }
+
+.almassa-nav-ico {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #e9f5f3;
+    display: grid;
+    place-items: center;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.almassa-nav-ico svg {
+    width: 17px;
+    height: 17px;
+}
+
+.almassa-nav-item:hover .almassa-nav-ico {
+    background: #ffffff;
+    color: #053833;
+    transform: scale(1.06);
+}
+
+
     </style>
 </head>
 <body>
+
+    <div class="almassa-sidebar-backdrop" id="almassaSidebarBackdrop" onclick="toggleAlmassaSidebar(false)"></div>
+<aside class="almassa-sidebar" id="almassaSidebar" aria-label="القائمة الجانبية">
+    <div class="almassa-sidebar-head">
+        <span>قائمة الأصول (1 - 11)</span>
+        <button type="button" class="almassa-sidebar-close" onclick="toggleAlmassaSidebar(false)" aria-label="إغلاق">&times;</button>
+    </div>
+   <nav class="almassa-sidebar-nav">
+    <!-- 1. الموردين -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(1)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </span>
+        <span>الموردين</span>
+    </button>
+
+    <!-- 2. عرض الإهلاك أو المستبعد -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(2)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></svg>
+        </span>
+        <span>عرض الإهلاك أو المستبعد</span>
+    </button>
+
+    <!-- 3. تقرير إهلاك -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(3)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        </span>
+        <span>تقرير إهلاك</span>
+    </button>
+
+    <!-- 4. تكهين أصل -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(4)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </span>
+        <span>تكهين أصل</span>
+    </button>
+
+    <!-- 5. بيع أصل -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(5)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        </span>
+        <span>بيع أصل</span>
+    </button>
+
+    <!-- 6. ترحيل -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(6)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <span>ترحيل</span>
+    </button>
+
+    <!-- 7. عرض فواتير شراء الأصول -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(7)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1-2-1z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg>
+        </span>
+        <span>عرض فواتير شراء الأصول</span>
+    </button>
+
+    <!-- 8. قائمة أمناء العهد -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(8)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        </span>
+        <span>قائمة أمناء العهد</span>
+    </button>
+
+    <!-- 9. أصول أهلكت بالكامل -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(9)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        </span>
+        <span>أصول أهلكت بالكامل</span>
+    </button>
+
+    <!-- 10. أصول تم ترحيلها -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(10)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </span>
+        <span>أصول تم ترحيلها</span>
+    </button>
+
+    <!-- 11. مفقودات -->
+    <button type="button" class="almassa-nav-item" onclick="runSidebarItem(11)">
+        <span class="almassa-nav-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="11" y1="16" x2="11.01" y2="16"/></svg>
+        </span>
+        <span>مفقودات</span>
+    </button>
+</nav>
+
+</aside>
+
     <div class="architectural-backdrop" aria-hidden="true"></div>
     <div class="chart-tooltip" id="chartTooltip"></div>
 
     <header class="site-header" id="siteHeader">
         <div class="header-container">
+            <button type="button" class="icon-action" onclick="toggleAlmassaSidebar(true)" aria-label="القائمة الجانبية" title="القائمة الجانبية (1-11)">
+    &#9776;
+   </button>
+
             <a href="#top" class="brand-lockup" id="top">
                 <div class="brand-mark">
                     <svg data-diamond-logo viewBox="0 0 200 200" fill="none" aria-hidden="true"></svg>
@@ -1910,6 +2093,113 @@
                 notifPopover.classList.remove('is-open');
             }
         });
+
+
+function toggleAlmassaSidebar(open) {
+    document.getElementById('almassaSidebar').classList.toggle('is-open', open);
+    document.getElementById('almassaSidebarBackdrop').classList.toggle('is-open', open);
+}
+
+function runSidebarItem(num) {
+    toggleAlmassaSidebar(false);
+
+    if (num === 1) {
+        window.location.href = 'suppliers.html';
+        return;
+    }
+
+    const list = typeof getScopedAssets === 'function' ? getScopedAssets() : assets;
+
+    if ([2, 3, 9, 10, 11].includes(num)) {
+        let rows = list;
+        if (num === 9)  rows = list.filter(a => Number(a.annualDepreciationPct || 0) >= 100);
+        if (num === 10) rows = list.filter(a => Boolean(a.posted));
+        if (num === 11) rows = list.filter(a => Boolean(a.missing));
+
+        const titles = {
+            2: '2. عرض الإهلاك أو المستبعد',
+            3: '3. تقرير إهلاك',
+            9: '9. أصول أهلكت بالكامل',
+            10: '10. أصول تم ترحيلها',
+            11: '11. مفقودات'
+        };
+
+        const bodyRows = rows.length ? rows.map(a => {
+            const total = Number(a.totalPurchaseSAR || a.purchaseValue || 0);
+            const dep = (total * Number(a.annualDepreciationPct || 0)) / 100;
+            return `<tr>
+                <td><span class="code-pill">${escapeHTML(a.code)}</span></td>
+                <td>${escapeHTML(a.name)}</td>
+                <td>${escapeHTML(a.location)}</td>
+                <td>${escapeHTML(formatSAR(total))}</td>
+                <td>${escapeHTML(formatSAR(dep))}</td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="5" style="text-align:center;padding:1.2rem;">لا توجد سجلات مطابقة.</td></tr>`;
+
+        openDialogShell({
+            title: titles[num],
+            subtitle: `عدد السجلات: ${rows.length}`,
+            icon: '&#9776;',
+            body: `<div class="table-wrap"><table><thead><tr><th>الباركود</th><th>الأصل</th><th>الموقع</th><th>القيمة</th><th>الإهلاك</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`,
+            footer: `<button type="button" class="btn-secondary" onclick="window.print()">طباعة</button><button type="button" class="btn-emerald" onclick="closeDialog()">إغلاق</button>`
+        });
+        return;
+    }
+
+    if (num === 7) {
+        const bodyRows = list.map(a => `<tr>
+            <td>${escapeHTML(a.invoiceNo || '—')}</td>
+            <td>${escapeHTML(a.poNo || '—')}</td>
+            <td>${escapeHTML(a.name)}</td>
+            <td>${escapeHTML(formatSAR(a.totalPurchaseSAR || a.purchaseValue || 0))}</td>
+        </tr>`).join('');
+        openDialogShell({
+            title: '7. عرض فواتير شراء الأصول',
+            subtitle: `إجمالي الفواتير: ${list.length}`,
+            icon: '&#9776;',
+            body: `<div class="table-wrap"><table><thead><tr><th>رقم الفاتورة</th><th>أمر الشراء</th><th>الأصل</th><th>القيمة (SAR)</th></tr></thead><tbody>${bodyRows}</tbody></table></div>`,
+            footer: `<button type="button" class="btn-emerald" onclick="closeDialog()">إغلاق</button>`
+        });
+        return;
+    }
+
+    if (num === 8) {
+        const map = new Map();
+        list.forEach(a => map.set(a.custodian || 'غير محدد', (map.get(a.custodian || 'غير محدد') || 0) + 1));
+        const cards = [...map.entries()].map(([name, cnt]) => `<div class="detail-box"><span>أمين العهدة</span><strong>${escapeHTML(name)} (${cnt})</strong></div>`).join('');
+        openDialogShell({
+            title: '8. قائمة أمناء العهد',
+            subtitle: `عدد الأمناء: ${map.size}`,
+            icon: '&#9776;',
+            body: `<div class="detail-grid-3">${cards}</div>`,
+            footer: `<button type="button" class="btn-emerald" onclick="closeDialog()">إغلاق</button>`
+        });
+        return;
+    }
+
+    const titles = { 4: '4. تكهين أصل', 5: '5. بيع أصل', 6: '6. ترحيل' };
+    const opts = assets.map(a => `<option value="${escapeHTML(a.code)}">${escapeHTML(a.code)} — ${escapeHTML(a.name)}</option>`).join('');
+    openDialogShell({
+        title: titles[num],
+        subtitle: 'تحديث مباشر في قاعدة البيانات المحلية',
+        icon: '&#9776;',
+        body: `<div class="form-section-box"><div class="detail-box"><span>اختر الأصل</span><select id="sidebarAssetPick" style="width:100%;margin-top:0.35rem;padding:0.45rem;">${opts}</select></div></div>`,
+        footer: `<button type="button" class="btn-secondary" onclick="closeDialog()">إلغاء</button><button type="button" class="btn-emerald" id="sidebarConfirmBtn">تأكيد التنفيذ</button>`
+    });
+
+    document.getElementById('sidebarConfirmBtn').addEventListener('click', () => {
+        const code = document.getElementById('sidebarAssetPick').value;
+        const idx = assets.findIndex(x => x.code === code);
+        if (idx === -1) return;
+        if (num === 4) assets[idx].status = 'damage';
+        if (num === 5) { assets[idx].status = 'damage'; assets[idx].posted = true; }
+        if (num === 6) { assets[idx].posted = true; assets[idx].status = 'transfer'; }
+        saveAssets();
+        closeDialog();
+        refreshDashboard();
+        showToast(`تم تنفيذ ${titles[num]} للأصل ${code}`);
+    });
+}
 
         refreshDashboard();
     </script>
