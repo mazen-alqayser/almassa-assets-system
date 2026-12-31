@@ -1,1 +1,384 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة أصل جديد | الماسة لإدارة الجرد والأصول</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emerald-950: #021a17; --emerald-900: #053833; --emerald-800: #084d46;
+            --emerald-600: #157d72; --emerald-50: #f3f8f7; --bg: #f4f7f6;
+            --border: rgba(5,56,51,0.16); --ink: #071e1b; --muted: #5c7370;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+        .topbar {
+            position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border);
+            padding: 0.8rem 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: inherit; }
+        .logo-box { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950)); padding: 6px; }
+        .logo-box svg { width: 100%; height: 100%; stroke: #e9f5f3; }
+        .top-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+        .pill { height: 38px; padding: 0 0.95rem; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--emerald-900); font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+        .pill:hover { background: var(--emerald-50); }
+        .container { max-width: 1280px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; display: flex; flex-direction: column; gap: 1.25rem; }
+        fieldset.panel {
+            background: #fff; border: 1.5px solid var(--border); border-radius: 18px;
+            padding: 1.25rem 1.35rem 1.4rem; box-shadow: 0 4px 16px -8px rgba(2,26,23,0.08);
+        }
+        fieldset.panel legend {
+            font-size: 0.98rem; font-weight: 800; color: #fff; background: var(--emerald-900);
+            padding: 0.25rem 1rem; border-radius: 999px; margin-right: 0.5rem;
+        }
+        .grid-guide { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 1rem; }
+        .grid-data { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 0.95rem; }
+        .grid-bottom { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 1rem; }
+        .field { display: flex; flex-direction: column; gap: 0.3rem; }
+        .field.span-2 { grid-column: span 2; }
+        .field.span-4 { grid-column: 1 / -1; }
+        .field label { font-size: 0.8rem; font-weight: 700; color: var(--emerald-950); }
+        .field input, .field select, .field textarea {
+            height: 40px; padding: 0 0.75rem; border: 1px solid var(--border); border-radius: 10px;
+            font-family: 'Cairo', sans-serif; font-size: 0.85rem; font-weight: 600; color: var(--ink); background: #fcfefd; outline: none;
+        }
+        .field textarea { height: 74px; padding: 0.55rem 0.75rem; resize: vertical; }
+        .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--emerald-600); box-shadow: 0 0 0 3px rgba(21,125,114,0.16); background: #fff; }
+        .img-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--emerald-50); padding: 0.8rem 1rem; border-radius: 12px; border: 1px dashed rgba(5,56,51,0.25); }
+        .img-preview { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); background: #fff; }
+        .action-bar {
+            background: #fff; border: 1.5px solid var(--border); border-radius: 18px;
+            padding: 1rem 1.25rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; flex-wrap: wrap;
+            position: sticky; bottom: 0.75rem; box-shadow: 0 12px 30px -10px rgba(2,26,23,0.22);
+        }
+        .btn {
+            height: 42px; padding: 0 1.25rem; border-radius: 11px; border: 1px solid var(--border);
+            font-family: 'Cairo', sans-serif; font-size: 0.86rem; font-weight: 800; cursor: pointer; background: #fff; color: var(--emerald-950);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+        .btn:hover { transform: translateY(-1px); background: var(--emerald-50); }
+        .btn.primary { background: linear-gradient(135deg, var(--emerald-800), var(--emerald-950)); color: #fff; border: none; }
+        .btn.danger { color: #991b1b; border-color: rgba(153,27,27,0.3); }
+        .barcode-box { display: none; margin-top: 1rem; text-align: center; background: #fff; border: 2px solid var(--emerald-900); border-radius: 14px; padding: 1.2rem; }
+        .barcode-box.show { display: block; }
+        .barcode-bars { height: 54px; max-width: 280px; margin: 0.6rem auto; background: repeating-linear-gradient(90deg, #000 0 2px, #fff 2px 4px, #000 4px 7px, #fff 7px 9px, #000 9px 10px, #fff 10px 13px); }
+        .toast { position: fixed; top: 1rem; left: 1rem; z-index: 90; background: var(--emerald-950); color: #fff; padding: 0.75rem 1.2rem; border-radius: 12px; font-size: 0.85rem; font-weight: 700; display: none; }
+        .toast.show { display: block; }
+        @media print { .topbar, .action-bar, .toast { display: none !important; } body { background: #fff; } }
+        @media (max-width: 1024px) { .grid-data { grid-template-columns: repeat(2, 1fr); } .grid-bottom { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .grid-guide, .grid-data, .grid-bottom { grid-template-columns: 1fr; } .field.span-2 { grid-column: auto; } }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="dashboard.html" class="brand">
+            <div class="logo-box"><svg data-diamond-logo viewBox="0 0 200 200" fill="none"></svg></div>
+            <div>
+                <div style="font-weight:800;font-size:1.08rem;">إضافة أصل جديد (الإدخال رقم 1)</div>
+                <div style="font-size:0.74rem;color:var(--muted);">شركة الماسة — نموذج بيانات الأصل الكامل</div>
+            </div>
+        </a>
+        <div class="top-links">
+            <a href="dashboard.html" class="pill">&rarr; العودة للوحة التحكم</a>
+            <a href="assets.html" class="pill">عرض الأصول كاملة</a>
+        </div>
+    </header>
 
+    <main class="container">
+        <form id="assetForm">
+            <!-- 1. مستطيل الدليل -->
+            <fieldset class="panel">
+                <legend>الدليل</legend>
+                <div class="grid-guide">
+                    <div class="field">
+                        <label for="code">كود الأصل *</label>
+                        <input id="code" required placeholder="مثال: ALM-2026-0003">
+                    </div>
+                    <div class="field">
+                        <label for="serial">مسلسل (الرقم المسلسل) *</label>
+                        <input id="serial" type="number" required readonly style="background:#eef5f3;">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 2. مستطيل البيانات -->
+            <fieldset class="panel" style="margin-top:1.25rem;">
+                <legend>البيانات</legend>
+                <div class="grid-data">
+                    <div class="field span-2">
+                        <label for="description">وصف الأصل *</label>
+                        <input id="description" required placeholder="أدخل الوصف الكامل للأصل">
+                    </div>
+                    <div class="field">
+                        <label for="acquisitionDate">تاريخ الحيازة</label>
+                        <input id="acquisitionDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="operationDate">تاريخ التشغيل</label>
+                        <input id="operationDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="decliningDep">إهلاك متناقص</label>
+                        <select id="decliningDep"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="quantity">العدد</label>
+                        <input id="quantity" type="number" step="1" min="1" value="1">
+                    </div>
+                    <div class="field">
+                        <label for="extraDep">إهلاك إضافي</label>
+                        <input id="extraDep" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="extraDepPercent">الإهلاك الإضافي (%)</label>
+                        <input id="extraDepPercent" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="purchaseCurrency">عملة الشراء</label>
+                        <select id="purchaseCurrency"><option value="SAR">SAR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="AED">AED</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="purchaseFxRate">سعر التحويل (الشراء)</label>
+                        <input id="purchaseFxRate" type="number" step="0.0001" value="1">
+                    </div>
+                    <div class="field">
+                        <label for="purchaseValue">قيمة الشراء</label>
+                        <input id="purchaseValue" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="otherCurrency">عملة (تكاليف أخرى)</label>
+                        <select id="otherCurrency"><option value="SAR">SAR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="AED">AED</option></select>
+                    </div>
+                    <div class="field">
+                        <label for="otherFxRate">سعر التحويل (تكاليف أخرى)</label>
+                        <input id="otherFxRate" type="number" step="0.0001" value="1">
+                    </div>
+                    <div class="field">
+                        <label for="otherCosts">تكاليف أخرى</label>
+                        <input id="otherCosts" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="annualDepPercent">الإهلاك السنوي المئوي (%)</label>
+                        <input id="annualDepPercent" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="fromDate">من تاريخ</label>
+                        <input id="fromDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="usefulLifeMonths">عمر التشغيل بالأشهر</label>
+                        <input id="usefulLifeMonths" type="number" step="1" value="60">
+                    </div>
+                    <div class="field">
+                        <label for="nominalValuePerUnit">القيمة الاسمية لكل وحدة</label>
+                        <input id="nominalValuePerUnit" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="taxAnnualDep">الإهلاك ض السنوي</label>
+                        <input id="taxAnnualDep" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="costCenter">مركز تكلفة برقم تسلسلي</label>
+                        <input id="costCenter" placeholder="مثال: CC-1003">
+                    </div>
+                    <div class="field">
+                        <label for="minDepValue">أقل قيمة لإهلاك الوحدة</label>
+                        <input id="minDepValue" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="custodian">أمين العهدة</label>
+                        <input id="custodian" placeholder="اسم أمين العهدة">
+                    </div>
+                    <div class="field">
+                        <label for="region">المنطقة / الموقع</label>
+                        <input id="region" placeholder="مثال: الدور الخامس — غرفة 502">
+                    </div>
+                    <div class="field">
+                        <label for="invoiceNo">رقم الفاتورة</label>
+                        <input id="invoiceNo" placeholder="INV-...">
+                    </div>
+                    <div class="field">
+                        <label for="poNo">أمر الشراء</label>
+                        <input id="poNo" placeholder="PO-...">
+                    </div>
+                    <div class="field span-4">
+                        <label for="notes">ملاحظات</label>
+                        <textarea id="notes" placeholder="أي ملاحظات تشغيلية أو محاسبية..."></textarea>
+                    </div>
+                    <div class="field span-4">
+                        <label>صورة الأصل (استعراض / إلغاء)</label>
+                        <div class="img-row">
+                            <img id="imgPreview" class="img-preview" alt="معاينة الصورة" style="display:none;">
+                            <input type="file" id="imageInput" accept="image/*" style="display:none;">
+                            <button type="button" class="btn" onclick="document.getElementById('imageInput').click()">استعراض صورة</button>
+                            <button type="button" class="btn danger" id="clearImgBtn">إلغاء الصورة</button>
+                            <span id="imgStatus" style="font-size:0.8rem;color:var(--muted);">لم يتم اختيار صورة</span>
+                        </div>
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 3. المستطيل الصغير بالأسفل: الإهلاك الافتتاحي والإجمالي -->
+            <fieldset class="panel" style="margin-top:1.25rem;">
+                <legend>الإهلاك الافتتاحي وإجمالي الشراء</legend>
+                <div class="grid-bottom">
+                    <div class="field">
+                        <label for="openingDepValue">قيمة الإهلاك الافتتاحي</label>
+                        <input id="openingDepValue" type="number" step="0.01" value="0">
+                    </div>
+                    <div class="field">
+                        <label for="openingDepDate">تاريخ الإهلاك الافتتاحي</label>
+                        <input id="openingDepDate" type="date">
+                    </div>
+                    <div class="field">
+                        <label for="totalPurchaseValue">إجمالي قيمة الشراء (SAR)</label>
+                        <input id="totalPurchaseValue" type="text" readonly value="0.00" style="background:#eef5f3;font-weight:800;color:var(--emerald-900);">
+                    </div>
+                </div>
+            </fieldset>
+
+            <!-- 4. أزرار الأسفل -->
+            <div class="action-bar" style="margin-top:1.25rem;">
+                <button type="submit" class="btn primary" id="saveBtn">تسجيل (F4)</button>
+                <button type="button" class="btn" id="clearBtn">مسح</button>
+                <button type="button" class="btn danger" id="cancelBtn">إلغاء الأمر</button>
+                <button type="button" class="btn" id="individualBtn">إفراد (سجل جديد)</button>
+                <button type="button" class="btn" id="barcodeBtn">طباعة الباركود</button>
+            </div>
+        </form>
+
+        <div class="barcode-box" id="barcodeBox">
+            <div style="font-weight:800;">بطاقة باركود — شركة الماسة</div>
+            <div class="barcode-bars"></div>
+            <div id="barcodeText" style="font-family:'Montserrat',sans-serif;font-weight:700;letter-spacing:0.12em;"></div>
+            <div id="barcodeDesc" style="font-size:0.85rem;color:var(--muted);margin-top:0.25rem;"></div>
+        </div>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="store.js"></script>
+    <script>
+        AlmassaStore.mountLogos();
+        let currentImageData = '';
+        let isEditMode = false;
+
+        const fieldIds = [
+            'code','serial','description','acquisitionDate','operationDate','decliningDep','quantity',
+            'extraDep','extraDepPercent','purchaseCurrency','purchaseFxRate','purchaseValue',
+            'otherCurrency','otherFxRate','otherCosts','annualDepPercent','fromDate','usefulLifeMonths',
+            'nominalValuePerUnit','taxAnnualDep','costCenter','minDepValue','custodian','region',
+            'invoiceNo','poNo','notes','openingDepValue','openingDepDate','totalPurchaseValue'
+        ];
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+
+        function calcTotal() {
+            const pv = parseFloat(document.getElementById('purchaseValue').value) || 0;
+            const pr = parseFloat(document.getElementById('purchaseFxRate').value) || 1;
+            const ov = parseFloat(document.getElementById('otherCosts').value) || 0;
+            const or = parseFloat(document.getElementById('otherFxRate').value) || 1;
+            const total = (pv * pr) + (ov * or);
+            document.getElementById('totalPurchaseValue').value = total.toFixed(2);
+        }
+        ['purchaseValue','purchaseFxRate','otherCosts','otherFxRate'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calcTotal);
+        });
+
+        function resetFormNew() {
+            isEditMode = false;
+            document.getElementById('assetForm').reset();
+            const nextS = AlmassaStore.nextSerial();
+            document.getElementById('serial').value = nextS;
+            document.getElementById('code').value = `ALM-2026-${String(nextS).padStart(4,'0')}`;
+            currentImageData = '';
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('imgStatus').textContent = 'لم يتم اختيار صورة';
+            calcTotal();
+        }
+
+        // Load edit mode if ?edit=CODE
+        const params = new URLSearchParams(window.location.search);
+        const editCode = params.get('edit');
+        if (editCode) {
+            const existing = AlmassaStore.getAll().find(a => a.code === editCode);
+            if (existing) {
+                isEditMode = true;
+                fieldIds.forEach(id => {
+                    if (existing[id] !== undefined) document.getElementById(id).value = existing[id];
+                });
+                if (existing.image) {
+                    currentImageData = existing.image;
+                    const p = document.getElementById('imgPreview');
+                    p.src = existing.image; p.style.display = 'block';
+                    document.getElementById('imgStatus').textContent = 'صورة مرفقة مسبقاً';
+                }
+                calcTotal();
+            } else {
+                resetFormNew();
+            }
+        } else {
+            resetFormNew();
+        }
+
+        document.getElementById('imageInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                currentImageData = ev.target.result;
+                const p = document.getElementById('imgPreview');
+                p.src = currentImageData; p.style.display = 'block';
+                document.getElementById('imgStatus').textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        });
+        document.getElementById('clearImgBtn').addEventListener('click', () => {
+            currentImageData = '';
+            document.getElementById('imageInput').value = '';
+            document.getElementById('imgPreview').style.display = 'none';
+            document.getElementById('imgStatus').textContent = 'تم إلغاء الصورة';
+        });
+
+        function saveAsset() {
+            const code = document.getElementById('code').value.trim();
+            const desc = document.getElementById('description').value.trim();
+            if (!code || !desc) { showToast('يرجى إدخال كود الأصل ووصف الأصل.'); return; }
+            const obj = { status: 'active', image: currentImageData };
+            fieldIds.forEach(id => { obj[id] = document.getElementById(id).value; });
+            if (isEditMode) {
+                const prev = AlmassaStore.getAll().find(x => x.code === code);
+                if (prev && prev.status) obj.status = prev.status;
+            }
+            AlmassaStore.upsert(obj, isEditMode);
+            showToast(isEditMode ? 'تم حفظ التعديلات وتحديث وقت التعديل بنجاح!' : 'تم تسجيل الأصل بنجاح (F4)!');
+            if (!isEditMode) {
+                setTimeout(resetFormNew, 900);
+            }
+        }
+
+        document.getElementById('assetForm').addEventListener('submit', (e) => { e.preventDefault(); saveAsset(); });
+        window.addEventListener('keydown', (e) => { if (e.key === 'F4') { e.preventDefault(); saveAsset(); } });
+        document.getElementById('clearBtn').addEventListener('click', resetFormNew);
+        document.getElementById('individualBtn').addEventListener('click', () => { resetFormNew(); showToast('تم تجهيز سجل جديد للإفراد.'); });
+        document.getElementById('cancelBtn').addEventListener('click', () => { window.location.href = 'dashboard.html'; });
+        document.getElementById('barcodeBtn').addEventListener('click', () => {
+            const code = document.getElementById('code').value.trim();
+            const desc = document.getElementById('description').value.trim();
+            if (!code) { showToast('أدخل كود الأصل أولاً لطباعة الباركود.'); return; }
+            document.getElementById('barcodeText').textContent = code;
+            document.getElementById('barcodeDesc').textContent = desc || 'أصل شركة الماسة';
+            document.getElementById('barcodeBox').classList.add('show');
+            window.print();
+        });
+    </script>
+</body>
+</html>
