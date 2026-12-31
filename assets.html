@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض الأصول كاملة | الماسة لإدارة الجرد والأصول</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --emerald-950: #021a17; --emerald-900: #053833; --emerald-800: #084d46;
+            --emerald-600: #157d72; --emerald-50: #f3f8f7; --bg: #f4f7f6;
+            --border: rgba(5,56,51,0.14); --ink: #071e1b; --muted: #5c7370;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+        .topbar {
+            position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border);
+            padding: 0.85rem 1.4rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+        }
+        .brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: inherit; }
+        .logo-box { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(145deg, var(--emerald-800), var(--emerald-950)); padding: 6px; }
+        .logo-box svg { width: 100%; height: 100%; stroke: #e9f5f3; }
+        .actions { display: flex; gap: 0.55rem; flex-wrap: wrap; }
+        .btn { height: 38px; padding: 0 0.95rem; border-radius: 10px; border: 1px solid var(--border); background: #fff; color: var(--emerald-950); font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+        .btn.primary { background: var(--emerald-900); color: #fff; border-color: var(--emerald-900); }
+        .btn.danger { color: #991b1b; border-color: rgba(153,27,27,0.3); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 1.4rem 1.25rem 3rem; }
+        .toolbar { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.2rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+        .search { flex: 1; min-width: 240px; height: 40px; padding: 0 0.9rem; border: 1px solid var(--border); border-radius: 10px; font-family: 'Cairo', sans-serif; font-weight: 600; outline: none; }
+        .table-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; overflow-x: auto; box-shadow: 0 6px 20px -12px rgba(2,26,23,0.1); }
+        table { width: 100%; border-collapse: collapse; min-width: 980px; }
+        th, td { padding: 0.85rem 0.95rem; text-align: right; border-bottom: 1px solid #eef3f2; font-size: 0.83rem; vertical-align: middle; }
+        th { background: #f8fbfa; color: var(--muted); font-weight: 700; white-space: nowrap; }
+        .thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+        .no-img { width: 42px; height: 42px; border-radius: 8px; background: var(--emerald-50); color: var(--muted); display: grid; place-items: center; font-size: 0.68rem; font-weight: 700; }
+        .status-sel { padding: 0.25rem 0.5rem; border-radius: 8px; border: 1px solid var(--border); font-family: 'Cairo', sans-serif; font-size: 0.78rem; font-weight: 700; }
+        .time-cell { font-size: 0.73rem; color: var(--muted); line-height: 1.4; white-space: nowrap; direction: ltr; text-align: right; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(2,26,23,0.52); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 80; }
+        .modal-bg.open { display: flex; }
+        .modal { width: 100%; max-width: 440px; background: #fff; border-radius: 18px; padding: 1.5rem; }
+        .modal h3 { font-size: 1.08rem; font-weight: 800; color: #991b1b; margin-bottom: 0.5rem; }
+        .modal input { width: 100%; height: 42px; padding: 0 0.85rem; border: 1px solid var(--border); border-radius: 10px; font-family: 'Cairo', sans-serif; margin: 0.75rem 0; }
+        @media print { .topbar, .toolbar, .no-print, .modal-bg { display: none !important; } body { background: #fff; } }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a href="dashboard.html" class="brand">
+            <div class="logo-box"><svg data-diamond-logo viewBox="0 0 200 200" fill="none"></svg></div>
+            <div>
+                <div style="font-weight:800;font-size:1.08rem;" id="pageHeading">عرض الأصول كاملة (بالتسلسل الرقمي)</div>
+                <div style="font-size:0.74rem;color:var(--muted);">تعديل شامل (بما فيها الصورة) • حذف محمي بكلمة المرور • توثيق زمن الإضافة والتعديل</div>
+            </div>
+        </a>
+        <div class="actions">
+            <a href="add_asset.html" class="btn primary">+ إضافة أصل</a>
+            <button class="btn" onclick="window.print()">طباعة الكل</button>
+            <button class="btn" onclick="exportCSV()">تصدير CSV</button>
+            <a href="dashboard.html" class="btn">&rarr; لوحة التحكم</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="toolbar">
+            <input type="search" id="searchInput" class="search" placeholder="ابحث بالكود، المسلسل، الوصف، الموقع، أمين العهدة...">
+            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <select id="statusFilter" class="status-sel" style="height:40px;">
+                    <option value="all">جميع الحالات</option>
+                    <option value="active">موجود / نشط</option>
+                    <option value="audit">قيد الجرد</option>
+                    <option value="missing">مفقود (جرد)</option>
+                    <option value="transfer">محوّل (داخل/خارج الفندق)</option>
+                    <option value="damage">تحكير / إتلاف</option>
+                </select>
+                <span id="countBadge" style="align-self:center;font-size:0.84rem;font-weight:800;color:var(--emerald-900);">0 أصل</span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>م</th>
+                        <th>الصورة</th>
+                        <th>كود الأصل</th>
+                        <th>الوصف</th>
+                        <th>الموقع / أمين العهدة</th>
+                        <th>إجمالي الشراء</th>
+                        <th>الحالة (جرد/تحويل/إتلاف)</th>
+                        <th>تاريخ الإضافة / التعديل</th>
+                        <th class="no-print">إجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- نافذة تأكيد الحذف بكلمة المرور -->
+    <div class="modal-bg" id="deleteModal">
+        <div class="modal">
+            <h3>تأكيد حذف الأصل</h3>
+            <p style="font-size:0.85rem;color:var(--muted);">لحماية البيانات من الحذف الخطأ، يرجى إدخال كلمة المرور لتأكيد حذف الأصل: <strong id="delTargetCode"></strong></p>
+            <input type="password" id="delPassword" placeholder="أدخل كلمة المرور (افتراضياً: 1234)">
+            <div id="delError" style="color:#991b1b;font-size:0.8rem;font-weight:700;min-height:1.1rem;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:0.6rem;margin-top:0.5rem;">
+                <button class="btn" onclick="closeDeleteModal()">إلغاء</button>
+                <button class="btn danger" id="confirmDeleteBtn">تأكيد الحذف النهائي</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="store.js"></script>
+    <script>
+        AlmassaStore.mountLogos();
+        let pendingDeleteCode = '';
+
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode');
+        if (mode === 'audit') document.getElementById('pageHeading').textContent = 'وحدة الجرد (الموجود والمفقود)';
+        if (mode === 'transfer') { document.getElementById('pageHeading').textContent = 'التحويل داخل وخارج الفندق'; }
+        if (mode === 'damage') { document.getElementById('pageHeading').textContent = 'التحكير أو الإتلاف'; }
+
+        function render() {
+            const q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sf = document.getElementById('statusFilter').value;
+            const list = AlmassaStore.getAll()
+                .sort((a, b) => (parseInt(a.serial,10)||0) - (parseInt(b.serial,10)||0))
+                .filter(a => {
+                    const okS = sf === 'all' || a.status === sf;
+                    const okQ = !q || [a.serial,a.code,a.description,a.region,a.custodian].some(v => String(v||'').toLowerCase().includes(q));
+                    return okS && okQ;
+                });
+
+            document.getElementById('countBadge').textContent = `${list.length} أصل`;
+            const tbody = document.getElementById('tbody');
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted);">لا توجد أصول مطابقة.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = list.map(a => `
+                <tr>
+                    <td style="font-weight:800;">${a.serial}</td>
+                    <td>${a.image ? `<img src="${a.image}" class="thumb" alt="">` : `<div class="no-img">لا توجد</div>`}</td>
+                    <td style="font-family:'Montserrat',sans-serif;font-weight:700;color:var(--emerald-900);">${a.code}</td>
+                    <td><strong>${a.description}</strong><div style="font-size:0.74rem;color:var(--muted);">العدد: ${a.quantity || 1} | فاتورة: ${a.invoiceNo || '-'}</div></td>
+                    <td>${a.region || '-'}<div style="font-size:0.74rem;color:var(--muted);">العهدة: ${a.custodian || '-'}</div></td>
+                    <td style="font-family:'Montserrat',sans-serif;font-weight:700;">${a.totalPurchaseValue || '0.00'} SAR</td>
+                    <td>
+                        <select class="status-sel" onchange="updateStatus('${a.code}', this.value)">
+                            <option value="active" ${a.status==='active'?'selected':''}>موجود / نشط</option>
+                            <option value="audit" ${a.status==='audit'?'selected':''}>قيد الجرد</option>
+                            <option value="missing" ${a.status==='missing'?'selected':''}>مفقود</option>
+                            <option value="transfer" ${a.status==='transfer'?'selected':''}>محوّل</option>
+                            <option value="damage" ${a.status==='damage'?'selected':''}>تحكير / إتلاف</option>
+                        </select>
+                    </td>
+                    <td class="time-cell">
+                        <div>إضافة: ${a.createdAt || '-'}</div>
+                        <div>تعديل: ${a.updatedAt || '-'}</div>
+                    </td>
+                    <td class="no-print" style="white-space:nowrap;">
+                        <a class="btn" style="height:32px;padding:0 0.65rem;font-size:0.76rem;" href="add_asset.html?edit=${encodeURIComponent(a.code)}">تعديل</a>
+                        <button class="btn danger" style="height:32px;padding:0 0.65rem;font-size:0.76rem;" onclick="askDelete('${a.code}')">حذف</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStatus(code, newStatus) {
+            const list = AlmassaStore.getAll();
+            const item = list.find(x => x.code === code);
+            if (!item) return;
+            item.status = newStatus;
+            item.updatedAt = AlmassaStore.nowTimestamp();
+            AlmassaStore.saveAll(list);
+            render();
+        }
+
+        function askDelete(code) {
+            pendingDeleteCode = code;
+            document.getElementById('delTargetCode').textContent = code;
+            document.getElementById('delPassword').value = '';
+            document.getElementById('delError').textContent = '';
+            document.getElementById('deleteModal').classList.add('open');
+        }
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('open');
+            pendingDeleteCode = '';
+        }
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            const entered = document.getElementById('delPassword').value;
+            if (entered !== AlmassaStore.getPassword()) {
+                document.getElementById('delError').textContent = 'كلمة المرور غير صحيحة! تم إلغاء الحذف.';
+                return;
+            }
+            AlmassaStore.removeByCode(pendingDeleteCode);
+            closeDeleteModal();
+            render();
+        });
+
+        function exportCSV() {
+            const list = AlmassaStore.getAll();
+            const headers = ['Serial','Code','Description','Region','Custodian','TotalSAR','Status','CreatedAt','UpdatedAt'];
+            const rows = list.map(a => [a.serial,a.code,a.description,a.region,a.custodian,a.totalPurchaseValue,a.status,a.createdAt,a.updatedAt]);
+            const csv = '﻿' + [headers, ...rows].map(r => r.map(v => '"' + String(v||'').replace(/"/g,'""') + '"').join(',')).join('
+');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a'); a.href = url; a.download = 'almassa_full_assets.csv'; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', render);
+        document.getElementById('statusFilter').addEventListener('change', render);
+        render();
+
+        if (params.get('action') === 'print') {
+            setTimeout(() => window.print(), 400);
+        }
+    </script>
+</body>
+</html>
