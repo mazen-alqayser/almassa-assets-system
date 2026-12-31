@@ -104,6 +104,25 @@
                 </div>
             </fieldset>
 
+            <!-- مستطيل المورد (تمت إضافته) -->
+            <fieldset class="panel" style="margin-top:1.25rem;">
+                <legend>المورد</legend>
+                <div class="grid-bottom">
+                    <div class="field">
+                        <label for="supplierName">اسم المورد</label>
+                        <input id="supplierName" placeholder="أدخل اسم المورد أو الشركة">
+                    </div>
+                    <div class="field">
+                        <label for="supplierCode">كود / رقم المورد</label>
+                        <input id="supplierCode" placeholder="مثال: SUP-001">
+                    </div>
+                    <div class="field">
+                        <label for="supplierPhone">رقم تواصل المورد</label>
+                        <input id="supplierPhone" placeholder="مثال: 05XXXXXXXX">
+                    </div>
+                </div>
+            </fieldset>
+
             <!-- 2. مستطيل البيانات -->
             <fieldset class="panel" style="margin-top:1.25rem;">
                 <legend>البيانات</legend>
@@ -164,6 +183,11 @@
                         <label for="annualDepPercent">الإهلاك السنوي المئوي (%)</label>
                         <input id="annualDepPercent" type="number" step="0.01" value="0">
                     </div>
+                    <!-- مربع الإهلاك السنوي (تمت إضافته) -->
+                    <div class="field">
+                        <label for="annualDepValue">الإهلاك السنوي</label>
+                        <input id="annualDepValue" type="number" step="0.01" value="0">
+                    </div>
                     <div class="field">
                         <label for="fromDate">من تاريخ</label>
                         <input id="fromDate" type="date">
@@ -180,8 +204,9 @@
                         <label for="taxAnnualDep">الإهلاك ض السنوي</label>
                         <input id="taxAnnualDep" type="number" step="0.01" value="0">
                     </div>
+                    <!-- مربع مركز التكلفة (تمت إضافته وإبرازه) -->
                     <div class="field">
-                        <label for="costCenter">مركز تكلفة برقم تسلسلي</label>
+                        <label for="costCenter">مركز التكلفة</label>
                         <input id="costCenter" placeholder="مثال: CC-1003">
                     </div>
                     <div class="field">
@@ -267,9 +292,10 @@
         let isEditMode = false;
 
         const fieldIds = [
-            'code','serial','description','acquisitionDate','operationDate','decliningDep','quantity',
+            'code','serial','supplierName','supplierCode','supplierPhone',
+            'description','acquisitionDate','operationDate','decliningDep','quantity',
             'extraDep','extraDepPercent','purchaseCurrency','purchaseFxRate','purchaseValue',
-            'otherCurrency','otherFxRate','otherCosts','annualDepPercent','fromDate','usefulLifeMonths',
+            'otherCurrency','otherFxRate','otherCosts','annualDepPercent','annualDepValue','fromDate','usefulLifeMonths',
             'nominalValuePerUnit','taxAnnualDep','costCenter','minDepValue','custodian','region',
             'invoiceNo','poNo','notes','openingDepValue','openingDepDate','totalPurchaseValue'
         ];
